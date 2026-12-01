@@ -70,7 +70,6 @@ export const enClient = {
       "Discover handcrafted carpets, elegant majlis sofas, and premium home furnishings with complimentary delivery and installation throughout Qatar.",
     explore: "Explore Collection",
     ourServices: "Our Services",
-    scroll: "Scroll to explore",
     freeDelivery: "Free Delivery",
     acrossQatar: "Across Qatar",
     freeInstallShort: "Free Install",
@@ -80,21 +79,12 @@ export const enClient = {
     freeInstall: "Free Installation",
     proTeam: "Professional Team",
     happyCustomers: "1000+ Happy",
-    // The background video's button (HeroVideo), read by screen readers.
-    pauseVideo: "Pause background video",
-    playVideo: "Play background video",
-  },
-  trusted: {
-    eyebrow: "Trusted Partners",
-    title: "Trusted by Leading Organizations",
-    clients:
-      "Clients include Ezdan Real Estate, Ezdan Mall, Doha Festival City, Al Muftah Group, Al Khalij Cement Company, Petro Guard Offshore Supplies, Enormous Trading and Contracting, Aquatech for Trading & Contracting, New Star Contracting, Asia Engineering & Services, Grade One, Inworth and Al Anaqh Event Planning.",
-    stats: {
-      customers: "Happy Customers",
-      partners: "Trusted Partners",
-      years: "Years Experience",
-      satisfaction: "Satisfaction",
-    },
+    // The hero's motion button (HeroVideo): it stops the video and the client logos. Read by
+    // screen readers.
+    pauseVideo: "Pause video and logos",
+    playVideo: "Play video and logos",
+    // Over the client logos at the foot of the hero (HeroLogos).
+    trustedBy: "Trusted by leading companies in Qatar",
   },
   contactSection: {
     titleTop: "Ready to Transform",

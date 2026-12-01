@@ -54,7 +54,6 @@ export const arClient: ClientDict = {
       "اكتشف السجاد المشغول بعناية، وكنب المجالس الأنيق، والمفروشات المنزلية الفاخرة، مع توصيل وتركيب مجاني في جميع أنحاء قطر.",
     explore: "شوف التشكيلة",
     ourServices: "خدماتنا",
-    scroll: "مرّر للاستكشاف",
     freeDelivery: "توصيل مجاني",
     acrossQatar: "في كل قطر",
     freeInstallShort: "تركيب مجاني",
@@ -64,20 +63,9 @@ export const arClient: ClientDict = {
     freeInstall: "تركيب مجاني",
     proTeam: "فريق محترف",
     happyCustomers: "+1000 سعيد",
-    pauseVideo: "إيقاف فيديو الخلفية",
-    playVideo: "تشغيل فيديو الخلفية",
-  },
-  trusted: {
-    eyebrow: "شركاء نعتز بهم",
-    title: "تثق فينا كبرى الجهات والشركات",
-    clients:
-      "من عملائنا: إزدان العقارية، وإزدان مول، ودوحة فستيفال سيتي، ومجموعة المفتاح، وشركة إسمنت الخليج، وبترو جارد أوفشور سبلايز، وEnormous للتجارة والمقاولات، وAquatech للتجارة والمقاولات، وشركة النجوم الجديدة للمقاولات، وAsia Engineering & Services، وGrade One، وInworth، وAl Anaqh لتنظيم المناسبات.",
-    stats: {
-      customers: "عميل سعيد",
-      partners: "شريك موثوق",
-      years: "سنوات خبرة",
-      satisfaction: "رضا العملاء",
-    },
+    pauseVideo: "إيقاف الفيديو والشعارات",
+    playVideo: "تشغيل الفيديو والشعارات",
+    trustedBy: "تثق فينا كبرى الشركات في قطر",
   },
   contactSection: {
     titleTop: "جاهز تجدّد",

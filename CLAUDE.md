@@ -54,7 +54,8 @@ Premium home furnishing e-commerce site serving Qatar. Doha-based, showcases car
 | `src/components/Breadcrumb.tsx` | The visible trail on every interior page; takes the same `trail` as `buildBreadcrumb` so it matches the BreadcrumbList (`check-consistency`) |
 | `src/components/FoldHead.tsx` | A section heading that folds the next `.fold-body` on phones (see Conventions) |
 | `src/components/ProductGallery.tsx` | The product page's phone swipe gallery; extra slides only after hydration |
-| `src/components/HeroVideo.tsx`, `src/lib/hero-media.ts`, `public/video/` | Home hero's background loop over its poster (see Conventions). Files made by `scripts/encode-hero-video.sh`; source and licence in `docs/media-credits.md` |
+| `src/components/HeroVideo.tsx`, `src/lib/hero-media.ts`, `public/video/` | Home hero's loop over its poster: a full-width band at the top of the hero below md, the background behind the text from md (see Conventions). Files made by `scripts/encode-hero-video.sh`; source and licence in `docs/media-credits.md` |
+| `src/components/HeroLogos.tsx`, `public/logos/hero/` | The client logos sliding at the foot of Home's hero (it replaced the TrustedBy section on 2026-12-01). Trimmed copies of `public/logos/`, sized for equal weight; speed and pause in `.hl-*` (end of `src/index.css`) |
 | `src/components/PageError.tsx`, `src/app/(en)/error.tsx`, `src/app/(ar)/error.tsx` | A page that throws: Navbar plus a page `StatePanel` (S15) |
 | `src/app/global-error.tsx`, `src/app/global-not-found.tsx` | A root layout that throws, and the bilingual 404 (`out/404.html`, real 404 status). Both are complete documents with inline styles (see Conventions) |
 | `public/sw.js`, `scripts/sw-kill.js` | The offline page's service worker (S14), switched by `SERVICE_WORKER`, and its kill switch template (see Service worker) |
@@ -217,8 +218,9 @@ both), not `lucide-react`.
   the load event and an idle moment, in the poster's box and never a larger one, so its first
   frame can't become a later LCP. The poster must not fill the whole viewport (the hero starts
   below the header's spacer): Chrome ignores a full-viewport image for LCP. No video for reduced
-  motion, Save-Data or a slow connection; the 44px pause button is required (WCAG 2.2.2) and
-  remembered in `localStorage`. `/video/*` is immutable: a new clip gets new hashed names
+  motion, Save-Data or a slow connection. The 44px pause button stops the video and the client
+  logos (WCAG 2.2.2), shows whenever the logos move, and is remembered in `localStorage`.
+  `/video/*` is immutable: a new clip or a changed cut gets new names, never re-encode a live one
 - Scroll-reveal: add the CSS class `reveal` (end of `src/index.css`). Never render `opacity-0`
   and remove it from JavaScript: the content then stays invisible until the page hydrates.
   Not inside an `overflow-hidden` ancestor, and not on content above the fold

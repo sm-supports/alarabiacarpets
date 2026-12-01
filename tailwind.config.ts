@@ -201,10 +201,6 @@ export default {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(-10px)' },
 				},
-				'scroll': {
-					from: { transform: 'translateX(0)' },
-					to: { transform: 'translateX(-50%)' },
-				},
 				'shimmer': {
 					'0%': { backgroundPosition: '-200% 0' },
 					'100%': { backgroundPosition: '200% 0' },
@@ -223,7 +219,6 @@ export default {
 				'slide-down': 'slide-down 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards',
 				'slide-up': 'slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
 				'float': 'float 6s ease-in-out infinite',
-				'scroll': 'scroll 60s linear infinite',
 				'shimmer': 'shimmer 2s infinite',
 				'pulse-subtle': 'pulse-subtle 2s ease-in-out infinite',
 			},

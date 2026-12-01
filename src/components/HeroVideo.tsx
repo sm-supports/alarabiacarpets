@@ -6,7 +6,9 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import { HERO_VIDEO, HERO_WIDE_QUERY } from "@/lib/hero-media";
 
 /**
- * Home hero's background loop, over the poster HeroSection renders in the static HTML.
+ * Home hero's loop over the poster HeroSection renders in the static HTML (below md the band at
+ * the top of the hero, from md the background behind the text), and the button that stops the
+ * hero's motion: this video and the client logos (HeroLogos).
  *
  * Nothing here is in the static HTML, and nothing downloads before the page has loaded: the
  * video is created after the load event and an idle moment, so it never competes with the
@@ -15,9 +17,11 @@ import { HERO_VIDEO, HERO_WIDE_QUERY } from "@/lib/hero-media";
  *
  * The visitor sees the poster only when they asked for less motion or less data, on a slow
  * connection (Chromium reports it; Safari doesn't), or when autoplay is refused (iOS Low Power
- * Mode): the button then offers Play, and a tap is allowed to start it. The button is required
- * by WCAG 2.2.2 (anything moving for over 5 s needs a way to stop it). A pause is remembered
- * in localStorage, and while paused the video isn't downloaded at all.
+ * Mode). The button is required by WCAG 2.2.2 (anything moving for over 5 s needs a way to stop
+ * it), so it shows whenever the logos move, video or not; with reduced motion nothing moves and
+ * there is no button. A pause is remembered in localStorage, sets data-paused on #home (which
+ * stops the logos in CSS), and while paused the video isn't downloaded at all. Play is a tap,
+ * so it can also start a video whose autoplay was refused.
  */
 
 const PAUSED_KEY = "hero-video-paused";
@@ -41,8 +45,11 @@ function writePaused(paused: boolean) {
 
 type Connection = { saveData?: boolean; effectiveType?: string };
 
-function motionAndDataAllowed() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function dataAllowed() {
   const connection = (navigator as Navigator & { connection?: Connection }).connection;
   if (connection?.saveData) return false;
   return !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
@@ -69,19 +76,23 @@ export default function HeroVideo() {
   const { t } = useI18n();
   const video = useRef<HTMLVideoElement>(null);
   const [sources, setSources] = useState<readonly string[] | null>(null);
+  // null until mounted; false when the visitor asked for less motion (nothing moves then).
+  const [motion, setMotion] = useState<boolean | null>(null);
   const [userPaused, setUserPaused] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
-  const [playing, setPlaying] = useState(false);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
+    const moving = !reducedMotion();
+    setMotion(moving);
+    if (!moving) return;
+    setUserPaused(readPaused());
     const wide = window.matchMedia(HERO_WIDE_QUERY);
-    const pick = () => setSources(wide.matches ? HERO_VIDEO.wide : HERO_VIDEO.phone);
+    const pick = () => setSources(wide.matches ? HERO_VIDEO.wide : HERO_VIDEO.band);
     let started = false;
     const cancel = afterLoadAndIdle(() => {
-      if (!motionAndDataAllowed()) return;
-      setUserPaused(readPaused());
+      if (!dataAllowed()) return;
       pick();
       started = true;
     });
@@ -96,6 +107,11 @@ export default function HeroVideo() {
       wide.removeEventListener("change", onChange);
     };
   }, []);
+
+  // The logos stop in CSS while #home carries data-paused.
+  useEffect(() => {
+    document.getElementById("home")?.toggleAttribute("data-paused", userPaused);
+  }, [userPaused]);
 
   // <source> children only take effect on load(): run it when the cut changes.
   useEffect(() => {
@@ -136,50 +152,49 @@ export default function HeroVideo() {
   // Called from the click itself, so play() counts as the visitor's gesture.
   const toggle = useCallback(() => {
     const element = video.current;
-    if (!element) return;
-    if (playing) {
+    if (!userPaused) {
       setUserPaused(true);
       writePaused(true);
-      element.pause();
+      element?.pause();
     } else {
       setUserPaused(false);
       writePaused(false);
-      element.muted = true;
-      element.play().catch(() => {});
+      if (element) {
+        element.muted = true;
+        element.play().catch(() => {});
+      }
     }
-  }, [playing]);
+  }, [userPaused]);
 
-  if (!sources) return null;
+  if (!motion) return null;
 
   return (
     <>
-      <video
-        ref={video}
-        className={shown ? "hero-video is-on" : "hero-video"}
-        muted
-        loop
-        playsInline
-        disablePictureInPicture
-        preload={userPaused ? "none" : "auto"}
-        aria-hidden="true"
-        tabIndex={-1}
-        onPlaying={() => {
-          setPlaying(true);
-          setShown(true);
-        }}
-        onPause={() => setPlaying(false)}
-      >
-        {sources.map((src) => (
-          <source key={src} src={src} type={src.endsWith(".webm") ? "video/webm" : "video/mp4"} />
-        ))}
-      </video>
+      {sources && (
+        <video
+          ref={video}
+          className={shown ? "hero-video is-on" : "hero-video"}
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          preload={userPaused ? "none" : "auto"}
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setShown(true)}
+        >
+          {sources.map((src) => (
+            <source key={src} src={src} type={src.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+          ))}
+        </video>
+      )}
       <button
         type="button"
         className="hero-pause"
         onClick={toggle}
-        aria-label={playing ? t.hero.pauseVideo : t.hero.playVideo}
+        aria-label={userPaused ? t.hero.playVideo : t.hero.pauseVideo}
       >
-        {playing ? <Pause /> : <Play />}
+        {userPaused ? <Play /> : <Pause />}
       </button>
     </>
   );

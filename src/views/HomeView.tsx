@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
-import TrustedBy from "@/components/TrustedBy";
 import ProductsSection from "@/components/ProductsSection";
 import ServicesSection from "@/components/ServicesSection";
 import ContactSection from "@/components/ContactSection";
@@ -76,7 +75,6 @@ export default function HomeView({ locale }: { locale: Locale }) {
       <Navbar />
       <main className="flex-grow">
         <HeroSection />
-        <TrustedBy />
         <ProductsSection locale={locale} />
         <ServicesSection locale={locale} />
         {/* States who we are and what things cost in plain text. AI tools quote this

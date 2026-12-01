@@ -503,17 +503,25 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
 ### Section Patterns
 
 #### Hero Section
-- Min height: 100vh
+- Min height: the first screen under the header from md (`100svh - 4rem`); short screens (up to
+  820px tall) get tighter spacing and a 4rem headline so the logos stay on that screen
 - Center-aligned content
 - Large typography
-- Background (Home, 2026-11-24): a looping furnishing video under a cream veil
-  (`.hero-veil`, a radial gradient about 88% behind the text and 50% at the edges), so the
-  text keeps the contrast it has on the plain background. Layers in paint order: the poster
-  (the loop's first frame, `.hero-poster`), the video (`.hero-video`, fades in once playing),
-  the veil, then the content. Wide cut from md, a 3:4 phone cut below.
+- Video (Home, 2026-11-24; phone layout 2026-12-01). From md, a looping furnishing video behind
+  the text under a cream veil (`.hero-veil`, a radial gradient about 88% behind the text and
+  50% at the edges), so the text keeps the contrast it has on the plain background. Layers in
+  paint order: the poster (the loop's first frame, `.hero-poster`), the video (`.hero-video`,
+  fades in once playing), the veil, then the content. Below md the video is a full-width band
+  at the top of the hero (`.hero-media`, the whole 1.9:1 frame, sharp, no veil), then the text
+  on the cream background.
+- Client logos (`.hl`, 2026-12-01) at the foot of the hero: a small grey uppercase label, then
+  the logos in full colour sliding right to left in both languages at a constant speed (about
+  36px/s on phones and 48px/s from md, one new logo about every 3 s), with soft fades at both
+  edges. Hover pauses it; reduced motion shows a still row to swipe.
 - Pause button `.hero-pause`: 44px round, white with a hairline border, forest icon (Pause /
-  Play from the sprite). It sits bottom-end on phones and top-end from md, clear of the
-  WhatsApp pill and the Tawk bubble, and only shows while there is a video.
+  Play from the sprite). It stops the video and the logos. It sits on the band's bottom-end
+  corner on phones and top-end from md, clear of the WhatsApp pill and the Tawk bubble, and
+  shows whenever something moves.
 
 #### Product Showcase
 - Full-width images

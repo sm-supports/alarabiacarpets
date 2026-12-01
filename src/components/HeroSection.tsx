@@ -1,9 +1,10 @@
 "use client";
 
+import HeroLogos from "@/components/HeroLogos";
 import HeroVideo from "@/components/HeroVideo";
 import { ArrowRight, Play } from "@/components/icons";
 import { useI18n } from "@/i18n/LocaleProvider";
-import { HERO_POSTER, HERO_WIDE_QUERY } from "@/lib/hero-media";
+import { HERO_BAND_SIZE, HERO_POSTER, HERO_WIDE_QUERY } from "@/lib/hero-media";
 
 export default function HeroSection() {
   const { t } = useI18n();
@@ -19,33 +20,33 @@ export default function HeroSection() {
   };
 
   return (
-    <section
-      id="home"
-      className="relative md:min-h-[100svh] flex items-center justify-center overflow-hidden bg-gradient-subtle"
-    >
-      {/* Background, in paint order: the loop's first frame as a poster, the loop itself once
-          the page has loaded (HeroVideo), then the cream veil that keeps the text's contrast.
-          The poster is the page's LCP element, so it stays in the static HTML. It must never
-          fill the whole viewport: Chrome ignores a full-viewport image for LCP, and the later
-          video frame would take its place. The hero starts below the header's spacer, which
-          prevents that. */}
-      <picture>
-        <source media={HERO_WIDE_QUERY} srcSet={HERO_POSTER.wide} type="image/webp" />
-        <img
-          src={HERO_POSTER.phone}
-          alt=""
-          aria-hidden="true"
-          width={540}
-          height={720}
-          fetchPriority="high"
-          className="hero-poster"
-        />
-      </picture>
-      <HeroVideo />
-      <div className="hero-veil" aria-hidden="true" />
+    <section id="home" className="hero">
+      {/* The video, in paint order: the loop's first frame as a poster, the loop itself once
+          the page has loaded (HeroVideo), then, from md, the cream veil that keeps the text's
+          contrast. Below md .hero-media is a full-width band at the top of the hero, the whole
+          frame with nothing over it; from md it fills the hero behind the text. The poster is
+          the page's LCP element, so it stays in the static HTML. It must never fill the whole
+          viewport: Chrome ignores a full-viewport image for LCP, and the later video frame
+          would take its place. The hero starts below the header's spacer, which prevents that. */}
+      <div className="hero-media">
+        <picture>
+          <source media={HERO_WIDE_QUERY} srcSet={HERO_POSTER.wide} type="image/webp" />
+          <img
+            src={HERO_POSTER.band}
+            alt=""
+            aria-hidden="true"
+            width={HERO_BAND_SIZE.width}
+            height={HERO_BAND_SIZE.height}
+            fetchPriority="high"
+            className="hero-poster"
+          />
+        </picture>
+        <HeroVideo />
+        <div className="hero-veil" aria-hidden="true" />
+      </div>
 
       {/* Main Content */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-5 lg:px-8 py-8 md:py-0">
+      <div className="hero-body container mx-auto px-4 sm:px-5 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
           {/* Badge */}
           <div className="hero-in inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 mb-6 sm:mb-8 bg-white/80 md:backdrop-blur-sm border border-gray-200/50 rounded-full shadow-subtle">
@@ -126,22 +127,13 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom gradient fade */}
+      {/* From md, a white fade at the foot of the video, under the client logos. */}
       <div
-        className="hero-fade absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent max-md:hidden"
+        className="hero-fade absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-white via-white/80 to-transparent max-md:hidden"
         style={{ animationDelay: '300ms' }}
       />
 
-      {/* Scroll Indicator - Hidden on mobile */}
-      <div
-        className="hero-fade absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2"
-        style={{ animationDelay: '400ms' }}
-      >
-        <span className="text-xs text-gray-500 uppercase tracking-wider">{t.hero.scroll}</span>
-        <div className="w-6 h-10 border-2 border-gray-300 rounded-full flex justify-center pt-2">
-          <div className="w-1.5 h-3 bg-gray-400 rounded-full animate-bounce" />
-        </div>
-      </div>
+      <HeroLogos label={t.hero.trustedBy} />
     </section>
   );
 }

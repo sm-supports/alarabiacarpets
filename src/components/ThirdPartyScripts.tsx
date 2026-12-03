@@ -20,32 +20,37 @@ export default function ThirdPartyScripts({ Script }: { Script: typeof NextScrip
           interaction, or 5 s after window.load. The stub below queues every event and
           conversion in dataLayer until then, so gtagReady() in lib/analytics.ts stays
           true. A visitor who leaves within those 5 s without touching the page isn't
-          recorded. */}
+          recorded.
+          Inside a frame (SM Supports' Projects page showing the live site, lib/framed.ts)
+          none of it runs: the viewer is not a visitor of ours, so there is no stub, no
+          gtag.js and no Ads tag, and window.gtag stays undefined, which is what makes
+          every call in lib/analytics.ts send nothing. */}
       <Script id="gtag-init" strategy="afterInteractive">
         {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_MEASUREMENT_ID}');
-          gtag('config', '${GOOGLE_ADS_ID}');
+          if (window.self === window.top) (function () {
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}');
+            gtag('config', '${GOOGLE_ADS_ID}');
 
-          // Preserved for any inline handler still calling the global.
-          // Currency is QAR: this is a Qatar business, it previously sent INR.
-          function gtag_report_conversion(url) {
-            var callback = function () {
-              if (typeof(url) != 'undefined') { window.location = url; }
-            };
-            gtag('event', 'conversion', {
-              'send_to': '${CONVERSION_LABELS.formLead}',
-              'value': 1.0,
-              'currency': '${CURRENCY}',
-              'event_callback': callback
-            });
-            return false;
-          }
-          window.gtag_report_conversion = gtag_report_conversion;
+            // Preserved for any inline handler still calling the global.
+            // Currency is QAR: this is a Qatar business, it previously sent INR.
+            function gtag_report_conversion(url) {
+              var callback = function () {
+                if (typeof(url) != 'undefined') { window.location = url; }
+              };
+              gtag('event', 'conversion', {
+                'send_to': '${CONVERSION_LABELS.formLead}',
+                'value': 1.0,
+                'currency': '${CURRENCY}',
+                'event_callback': callback
+              });
+              return false;
+            }
+            window.gtag_report_conversion = gtag_report_conversion;
 
-          (function () {
             var events = ['pointerdown', 'scroll', 'keydown'];
             var loaded = false;
             function loadGtag() {
@@ -73,10 +78,12 @@ export default function ThirdPartyScripts({ Script }: { Script: typeof NextScrip
           interaction. Tawk reads window.Tawk_API, so it has to be set on window here:
           a `var` inside this function would be local.
           Below md none of this runs: its bubble would sit on the action bar, so phones
-          load Tawk only from the menu's Live chat row (src/lib/tawk.ts). */}
+          load Tawk only from the menu's Live chat row (src/lib/tawk.ts).
+          Inside a frame it never loads, at any width (lib/framed.ts). */}
       <Script id="tawk-to" strategy="afterInteractive">
         {`
           (function () {
+            if (window.self !== window.top) return;
             if (!matchMedia('(min-width: 768px)').matches) return;
             var events = ['pointerdown', 'scroll', 'keydown'];
             var loaded = false;

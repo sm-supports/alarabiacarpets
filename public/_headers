@@ -46,16 +46,100 @@
 # Keep them out of the index -- they would read as thin duplicate content.
 /*.txt
   X-Robots-Tag: noindex
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
 # Note: Cloudflare's * crosses /, so this also matches /robots.txt. That is
 # harmless -- X-Robots-Tag governs indexing, not fetching, and robots.txt is
 # never indexed while still being fully honoured. Do not try to override it with
 # a more specific /robots.txt rule: Cloudflare Pages CONCATENATES same-name
 # headers rather than replacing them, which yields "noindex, all".
 
+# Files are closed to every frame, on any site: only pages may be framed (the /* rule
+# below), and a page's URL has no extension. Each rule here, and /*.txt above, adds
+# frame-ancestors 'none' to the /* rule's policy: Pages joins same-name headers into one
+# value, a browser enforces every policy in it, so 'none' wins. X-Frame-Options: DENY is
+# for browsers that only read that. A new file type needs a rule here:
+# scripts/check-frame-headers.mjs fails the build if any file in out/ has none.
+/*.webp
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.jpeg
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.jpg
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.png
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.gif
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.avif
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.svg
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.ico
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.mp4
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.webm
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.js
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.css
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.json
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.xml
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.woff2
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.woff
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+/*.pdf
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+
+# Who may show these pages inside a frame: the site itself and SM Supports' Projects page
+# (https://smsupports.com), which shows the live site as a preview. Nobody else.
+# No X-Frame-Options on a page: it can only say "nobody" or "same site", so a browser
+# that reads it would refuse SM Supports' frame as well.
+# No other rule that reaches a page may set Content-Security-Policy: Pages joins
+# same-name headers, and a browser then enforces both policies.
+# /api/* is closed to every frame by functions/api/_middleware.ts, not here: this file
+# doesn't reach a Function's response. scripts/check-frame-headers.mjs holds all of this.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' https://smsupports.com
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups

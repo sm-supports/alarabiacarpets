@@ -19,6 +19,7 @@ import CallLink from "@/components/CallLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { EMAIL, PHONE, PHONE_E164, WHATSAPP_URL } from "@/lib/site";
+import { isFramed } from "@/lib/framed";
 
 // Inlined at build time. If the Cloudflare Pages build environment does not
 // define it, the Turnstile widget cannot render and the form can never be
@@ -1119,7 +1120,11 @@ const ContactSection = memo(function ContactSection({ layout = "home", intro, ch
                     event.preventDefault();
                     press();
                   }}
-                  onFocus={() => setArmed(true)}
+                  // Inside SM Supports' frame Send opens the real site (FrameGuard), so
+                  // Turnstile has nothing to protect there and doesn't load.
+                  onFocus={() => {
+                    if (!isFramed()) setArmed(true);
+                  }}
                   className="space-y-4 sm:space-y-5"
                 >
                   <Pair page={page}>

@@ -407,7 +407,7 @@ try {
     await sleep(1500);
     expect(framed.apiCalls.length === 0, "framed: nothing is sent to /api", framed.apiCalls.join(", "));
     expect(framed.otherHosts.size === 0, "framed: no request to any other host, Turnstile included", [...framed.otherHosts].join(", "));
-    const browse = await attempt(() => clickFirst('main a[href="/about"], footer a[href="/about"]'));
+    const browse = await attempt(clickFirst, 'main a[href="/about"], footer a[href="/about"]');
     await framed.frame.waitForFunction(() => location.pathname === "/about", { timeout: 10000 }).catch(() => {});
     expect(
       browse.acted && browse.opened.length === 0 && framed.frame.url().startsWith(`${site}/about`),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { isFramed, outsideFrame } from "@/lib/framed";
+import { isFramed, openFormOnSite, outsideFrame } from "@/lib/framed";
 
 /**
  * Inside SM Supports' frame (lib/framed.ts), what reaches the business opens the real
@@ -31,10 +31,12 @@ export default function FrameGuard() {
       const url = link && outsideFrame(link.getAttribute("href") ?? "", window.location.href);
       if (url) leave(event, url);
     };
+    // The contact form is the site's only form. Its panel buttons that mean Send call
+    // press() directly, without a submit; ContactSection checks the frame there too.
     const onSubmit = (event: SubmitEvent) => {
-      const url = new URL(window.location.href);
-      url.hash = (event.target instanceof Element && event.target.closest("[id]")?.id) || "";
-      leave(event, url.href);
+      event.preventDefault();
+      event.stopPropagation();
+      openFormOnSite();
     };
     window.addEventListener("click", onClick, true);
     window.addEventListener("submit", onSubmit, true);

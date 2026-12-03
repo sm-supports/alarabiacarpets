@@ -303,8 +303,9 @@ nothing else of ours may be framed at all.
   reads it would refuse SM Supports too. `www.smsupports.com` is a different origin and is
   refused; a new framer is a change to that one line.
 - Files: one rule per file type (`/*.webp`, `/*.js`, `/*.txt` and so on) adds
-  `frame-ancestors 'none'` and `X-Frame-Options: DENY`. Pages joins same-name headers into
-  one value and a browser enforces every policy in it, so `'none'` wins. That works only
+  `frame-ancestors 'none'` and `X-Frame-Options: DENY`. Pages sends both policies (as two
+  header lines; `wrangler pages dev` joins them into one value) and a browser enforces
+  every policy, so `'none'` wins. That works only
   because a page's URL has no extension: no rule that reaches a page may set
   `Content-Security-Policy`. A new file type needs a rule.
 - `/api/*` is closed to every frame by `functions/api/_middleware.ts` (`frame-ancestors 'none'`
@@ -319,8 +320,10 @@ nothing else of ours may be framed at all.
 - Contact leaves the frame. `FrameGuard` (in `providers.tsx`) opens WhatsApp, Call and email
   links as the same page on the real site in a new tab, where the visit and the tap are
   counted, and links to `/api` or a file as they are. Send on the contact form opens the
-  page's `#contact-form` on the real site instead of sending; what was typed stays behind
-  (never in a URL), and Turnstile doesn't load in a frame. A cross-site frame gets no
+  page's `#contact-form` on the real site instead of sending (`openFormOnSite()`; FrameGuard
+  stops the form's submit, and `press()` in `ContactSection` checks too, for the panel
+  buttons that mean Send). What was typed stays behind (never in a URL). Turnstile's loader
+  (`CloudflareTurnstile`) does nothing in a frame, at any width. A cross-site frame gets no
   SameSite cookies either. Browsing other pages stays in the frame. A new way to reach the
   business (another messenger, a booking link) needs a line in `outsideFrame()`.
 - `check-frame-headers` (in `npm run check` and the deploy) applies `out/_headers` to every

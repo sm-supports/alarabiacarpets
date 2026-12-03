@@ -23,11 +23,12 @@
  *    other host, and no Live chat row in the phone menu. The same page opened normally
  *    does ask for gtag.js and Tawk, does queue phone_click and does show the row, which
  *    is what proves the test would notice.
- * 4. Contact actions leave the frame (FrameGuard). Inside the allowed frame, WhatsApp, Call
- *    and email links and the contact form's Send each open the page on the real site in a
- *    new tab, a link to a file opens that file, nothing is sent to /api/contact, and the
- *    frame stays where it was. A link to another page still opens in the frame. window.open
- *    is replaced by a recorder there, so no tab really opens.
+ * 4. Contact actions leave the frame (FrameGuard). Inside the allowed frame, at phone and
+ *    desktop width with the form scrolled into view, WhatsApp, Call and email links and the
+ *    contact form's Send each open the page on the real site in a new tab, a link to a file
+ *    opens that file, nothing is sent to /api/contact, Turnstile doesn't load, and the frame
+ *    stays where it was. A link to another page still opens in the frame. window.open is
+ *    replaced by a recorder there, so no tab really opens.
  *
  * Nothing leaves this machine: every request to another host is recorded and aborted.
  */
@@ -343,10 +344,13 @@ try {
     await top.page.close();
   }
 
-  // 4. Contact actions leave the frame; browsing stays in it.
-  {
-    const framed = await openFramed(ALLOWED, "/", 390);
-    expect(framed.loaded && (await hydrated(framed.frame)), "actions: the framed page hydrates");
+  // 4. Contact actions leave the frame; browsing stays in it. At phone width, and at
+  // desktop width, where Turnstile would also load once the form scrolls into view.
+  for (const width of [390, 1280]) {
+    const framed = await openFramed(ALLOWED, "/", width);
+    expect(framed.loaded && (await hydrated(framed.frame)), `actions at ${width}: the framed page hydrates`);
+    await framed.frame.evaluate(() => document.querySelector("#contact-form")?.scrollIntoView());
+    await sleep(2500);
     await framed.frame.evaluate(() => {
       window.__opened = [];
       window.open = (...args) => {
@@ -376,7 +380,7 @@ try {
       const { acted, opened, at } = await attempt(clickFirst, selector);
       expect(
         acted && opened.length === 1 && opened[0][0] === want && opened[0][1] === "_blank" && at === home,
-        `framed: ${label} opens ${want} in a new tab, and the frame stays`,
+        `framed at ${width}: ${label} opens ${want} in a new tab, and the frame stays`,
         `found ${acted}, opened ${JSON.stringify(opened)}, frame at ${at}`
       );
     }
@@ -389,7 +393,7 @@ try {
     });
     expect(
       file.opened.length === 1 && file.opened[0][0] === `${site}/llms.txt` && file.at === home,
-      "framed: a link to a file opens it in a new tab",
+      `framed at ${width}: a link to a file opens it in a new tab`,
       `opened ${JSON.stringify(file.opened)}, frame at ${file.at}`
     );
     const send = await attempt(() => {
@@ -401,17 +405,21 @@ try {
     });
     expect(
       send.acted && send.opened.length === 1 && send.opened[0][0] === `${home}#contact-form` && send.at === home,
-      "framed: Send on the contact form opens the form on the real site in a new tab",
+      `framed at ${width}: Send on the contact form opens the form on the real site in a new tab`,
       `form ${send.acted}, opened ${JSON.stringify(send.opened)}, frame at ${send.at}`
     );
     await sleep(1500);
-    expect(framed.apiCalls.length === 0, "framed: nothing is sent to /api", framed.apiCalls.join(", "));
-    expect(framed.otherHosts.size === 0, "framed: no request to any other host, Turnstile included", [...framed.otherHosts].join(", "));
+    expect(framed.apiCalls.length === 0, `framed at ${width}: nothing is sent to /api`, framed.apiCalls.join(", "));
+    expect(
+      framed.otherHosts.size === 0,
+      `framed at ${width}: no request to any other host, Turnstile included, with the form in view`,
+      [...framed.otherHosts].join(", ")
+    );
     const browse = await attempt(clickFirst, 'main a[href="/about"], footer a[href="/about"]');
     await framed.frame.waitForFunction(() => location.pathname === "/about", { timeout: 10000 }).catch(() => {});
     expect(
       browse.acted && browse.opened.length === 0 && framed.frame.url().startsWith(`${site}/about`),
-      "framed: a link to another page opens in the frame",
+      `framed at ${width}: a link to another page opens in the frame`,
       `found ${browse.acted}, opened ${JSON.stringify(browse.opened)}, frame at ${framed.frame.url()}`
     );
     await framed.page.close();

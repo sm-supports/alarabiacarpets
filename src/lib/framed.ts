@@ -11,6 +11,17 @@ export function isFramed(): boolean {
   return typeof window !== "undefined" && window.self !== window.top;
 }
 
+/**
+ * Opens this page's contact form on the real site in a new tab: what Send does inside a
+ * frame (FrameGuard, and ContactSection's press for the panel buttons that mean Send).
+ * Nothing typed goes with it: it never goes in a URL.
+ */
+export function openFormOnSite(): void {
+  const url = new URL(window.location.href);
+  url.hash = "contact-form";
+  window.open(url.href, "_blank", "noopener");
+}
+
 /** Closed to every frame (public/_headers, functions/api/_middleware.ts): /api, and any file. */
 const CLOSED = /^\/api(\/|$)|\.(?!html?$)[a-z0-9]+$/i;
 

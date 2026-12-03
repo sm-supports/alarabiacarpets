@@ -56,10 +56,10 @@
 
 # Files are closed to every frame, on any site: only pages may be framed (the /* rule
 # below), and a page's URL has no extension. Each rule here, and /*.txt above, adds
-# frame-ancestors 'none' to the /* rule's policy: Pages joins same-name headers into one
-# value, a browser enforces every policy in it, so 'none' wins. X-Frame-Options: DENY is
-# for browsers that only read that. A new file type needs a rule here:
-# scripts/check-frame-headers.mjs fails the build if any file in out/ has none.
+# frame-ancestors 'none' to the /* rule's policy: Pages sends both (two header lines;
+# wrangler pages dev joins them into one), a browser enforces every policy, so 'none' wins.
+# X-Frame-Options: DENY is for browsers that only read that. A new file type needs a rule
+# here: scripts/check-frame-headers.mjs fails the build if any file in out/ has none.
 /*.webp
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
@@ -132,8 +132,8 @@
 # (https://smsupports.com), which shows the live site as a preview. Nobody else.
 # No X-Frame-Options on a page: it can only say "nobody" or "same site", so a browser
 # that reads it would refuse SM Supports' frame as well.
-# No other rule that reaches a page may set Content-Security-Policy: Pages joins
-# same-name headers, and a browser then enforces both policies.
+# No other rule that reaches a page may set Content-Security-Policy: Pages sends every
+# matching rule's policy, and a browser then enforces both.
 # /api/* is closed to every frame by functions/api/_middleware.ts, not here: this file
 # doesn't reach a Function's response. scripts/check-frame-headers.mjs holds all of this.
 /*

@@ -5,6 +5,7 @@
  * only 2 of ~14 WhatsApp CTAs fired a conversion event and the tracking code was
  * duplicated inline in ContactSection.
  */
+import { isFramed } from "@/lib/framed";
 
 export const GA_MEASUREMENT_ID = "G-256YMYE1WP";
 export const GOOGLE_ADS_ID = "AW-16463357836";
@@ -43,9 +44,13 @@ declare global {
   }
 }
 
-/** True once gtag.js has loaded. Guards against SSR and ad-blockers. */
+/**
+ * True once the gtag stub is in place. Guards against SSR and ad-blockers, and against a
+ * page shown inside a frame: ThirdPartyScripts sets no stub there, and nothing is sent
+ * from one even if something else defined gtag.
+ */
 function gtagReady(): boolean {
-  return typeof window !== "undefined" && typeof window.gtag === "function";
+  return typeof window !== "undefined" && typeof window.gtag === "function" && !isFramed();
 }
 
 /** Low-level passthrough. Silently no-ops when gtag is unavailable. */

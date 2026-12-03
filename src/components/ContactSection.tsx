@@ -19,6 +19,7 @@ import CallLink from "@/components/CallLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { EMAIL, PHONE, PHONE_E164, WHATSAPP_URL } from "@/lib/site";
+import { isFramed, openFormOnSite } from "@/lib/framed";
 
 // Inlined at build time. If the Cloudflare Pages build environment does not
 // define it, the Turnstile widget cannot render and the form can never be
@@ -604,8 +605,17 @@ const ContactSection = memo(function ContactSection({ layout = "home", intro, ch
     }
   };
 
-  /** Send, and every button that means Send. Never disabled: it always answers. */
+  /**
+   * Send, and every button that means Send. Never disabled: it always answers.
+   * Inside SM Supports' frame it sends nothing and opens this form on the real site
+   * (lib/framed.ts). FrameGuard stops the form's own submit first; this covers the panel
+   * buttons, which call press directly.
+   */
   const press = () => {
+    if (isFramed()) {
+      openFormOnSite();
+      return;
+    }
     if (inFlight.current) return;
     setArmed(true);
     latePress.current = null;

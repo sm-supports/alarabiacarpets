@@ -33,10 +33,11 @@ const PHONE_USER_AGENT =
   "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 const PHONE_BELOW = 768;
 
-export async function launchBrowser() {
+/** `args` are extra Chrome switches, for a test that needs one (audit-frame.mjs). */
+export async function launchBrowser({ args = [] } = {}) {
   const executablePath = CHROME_CANDIDATES.find((file) => fs.existsSync(file));
   if (!executablePath) throw new Error("Chrome not found. Set CHROME_PATH.");
-  return puppeteer.launch({ executablePath, headless: true });
+  return puppeteer.launch({ executablePath, headless: true, args });
 }
 
 /**

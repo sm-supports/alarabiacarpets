@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useImperativeHandle } from "react";
 import type { Ref } from "react";
+import { isFramed } from "@/lib/framed";
 
 /** Imperative handle exposed through `ref`: lets the owning form reset the
  *  widget after a failed submit. Turnstile tokens are single-use, so a retry
@@ -136,9 +137,11 @@ export default function CloudflareTurnstile({
     }
   }, [siteKey, action, theme, language]);
 
-  // Idempotent: the first caller (armed, or the observer) starts it.
+  // Idempotent: the first caller (armed, or the observer) starts it. Never inside SM
+  // Supports' frame (lib/framed.ts): Send opens the real site there, so there is nothing
+  // to protect, and a framed preview loads nothing from other hosts.
   const load = useCallback(() => {
-    if (startedRef.current) return;
+    if (startedRef.current || isFramed()) return;
     startedRef.current = true;
     if (window.turnstile) {
       renderWidget();

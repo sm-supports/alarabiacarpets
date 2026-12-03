@@ -1,5 +1,6 @@
 "use client";
 
+import FrameGuard from "@/components/FrameGuard";
 import ImageFallback from "@/components/ImageFallback";
 import NavProgress from "@/components/NavProgress";
 import RegisterSW from "@/components/RegisterSW";
@@ -15,6 +16,7 @@ import TapFeedback from "@/components/TapFeedback";
  * The site-wide feedback mounts here: the status panel, what it says after a WhatsApp or
  * Call tap, the progress line, and the tile in place of a photo that failed. None of them
  * renders anything in the static HTML. RegisterSW adds or removes the service worker.
+ * FrameGuard acts only inside SM Supports' frame, where contact actions open the real site.
  */
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +27,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <NavProgress />
       <ImageFallback />
       <RegisterSW />
+      <FrameGuard />
     </>
   );
 }

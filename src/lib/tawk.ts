@@ -1,3 +1,4 @@
+import { isFramed } from "@/lib/framed";
 import { TAWK_SRC } from "@/lib/site";
 
 /**
@@ -64,9 +65,11 @@ function load(api: TawkApi) {
  * Opens the chat window. Resolves true once it is open, and false when the visitor is
  * offline, the script fails, or nothing has opened after CHAT_WAIT_MS. A chat that
  * arrives after that still opens: the visitor asked for it.
+ * Inside a frame it loads nothing and resolves false (lib/framed.ts); the menu doesn't
+ * show the row there, so this is only the backstop.
  */
 export function openChat(): Promise<boolean> {
-  if (navigator.onLine === false) return Promise.resolve(false);
+  if (isFramed() || navigator.onLine === false) return Promise.resolve(false);
   const api = (window.Tawk_API = window.Tawk_API || {});
   if (typeof api.maximize === "function") {
     api.showWidget?.();

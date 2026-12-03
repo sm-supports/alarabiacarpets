@@ -10,6 +10,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { stripLocale } from "@/i18n/config";
+import { isFramed } from "@/lib/framed";
 import { openChat } from "@/lib/tawk";
 
 /** What the menu's Live chat row is saying (S18). */
@@ -314,7 +315,10 @@ const Navbar = memo(function Navbar() {
                   </Link>
                 </li>
               ))}
-              {/* Live chat: on phones Tawk loads only from here (src/lib/tawk.ts). */}
+              {/* Live chat: on phones Tawk loads only from here (src/lib/tawk.ts). Not
+                  inside a frame, where no chat loads (lib/framed.ts): the menu only
+                  renders after hydration, so reading the window here is safe. */}
+              {!isFramed() && (
               <li
                 className={`transform transition-all duration-300 ${
                   isOpen ? 'translate-x-0 opacity-100' : 'translate-x-4 rtl:-translate-x-4 opacity-0'
@@ -340,6 +344,7 @@ const Navbar = memo(function Navbar() {
                   {chat === "opening" ? t.nav.chatOpening : chat === "failed" ? t.nav.chatFailed : ""}
                 </p>
               </li>
+              )}
             </ul>
 
             {/* Mobile CTA */}

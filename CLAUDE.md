@@ -58,6 +58,7 @@ Premium home furnishing e-commerce site serving Qatar. Doha-based, showcases car
 | `src/components/HeroLogos.tsx`, `public/logos/hero/` | The client logos sliding at the foot of Home's hero (it replaced the TrustedBy section on 2026-12-01). Trimmed copies of `public/logos/`, sized for equal weight; speed and pause in `.hl-*` (end of `src/index.css`) |
 | `src/components/PageError.tsx`, `src/app/(en)/error.tsx`, `src/app/(ar)/error.tsx` | A page that throws: Navbar plus a page `StatePanel` (S15) |
 | `src/app/global-error.tsx`, `src/app/global-not-found.tsx` | A root layout that throws, and the bilingual 404 (`out/404.html`, real 404 status). Both are complete documents with inline styles (see Conventions) |
+| `src/lib/framed.ts`, `src/components/FrameGuard.tsx`, `functions/api/_middleware.ts` | `isFramed()`, which switches analytics, ads and chat off inside a frame; `FrameGuard`, which sends contact actions out of the frame to the real site; the middleware that closes `/api/*` to every frame (see Framing) |
 | `public/sw.js`, `scripts/sw-kill.js` | The offline page's service worker (S14), switched by `SERVICE_WORKER`, and its kill switch template (see Service worker) |
 | `scripts/audit-mobile.mjs`, `scripts/snapshot-seo.mjs`, `scripts/lib/` | Dev-only headless-Chrome tools: tap targets, bar, page heights and every form outcome with a fake Turnstile and a mocked `/api/contact`; the SEO snapshot and its `--diff` |
 | `docs/mobile-audit/`, `docs/mobile-states/` | The mobile redesign's baseline, owner decisions, core flows, backlog, acceptance and state screenshots |
@@ -70,13 +71,14 @@ npm run build        # Static export → out/
 npm run pages:dev    # Full-stack local dev (build + Workers + static)
 npm run typecheck    # TypeScript type check: the site, then functions/ (its own tsconfig)
 npm run llms         # Regenerate public/llms.txt from out/ (run after a build)
-npm run check        # Text-to-HTML ratio, Arabic, page-weight, internal-link and consistency checks against out/ (run after a build)
+npm run check        # Text-to-HTML ratio, Arabic, page-weight, internal-link, consistency and frame-header checks against out/ (run after a build)
 npm run perf         # Lighthouse on a simulated slow phone against out/ (needs Chrome; not a deploy gate)
 npm run deploy       # Build, stage on a case-sensitive image, deploy (prod only on main)
 
 node scripts/snapshot-seo.mjs --diff     # titles, descriptions, h1s, headings and main text vs docs/mobile-audit/baseline
 node scripts/audit-mobile.mjs --strict   # tap targets, inputs, bar and heights at 320/360/390, EN and AR
 node scripts/audit-mobile.mjs --form     # every contact form outcome, mocked (no real send)
+node scripts/audit-frame.mjs             # who may frame the site, and that a framed visit isn't counted (starts wrangler itself)
 ```
 
 `check-consistency` (`scripts/check-consistency.mjs`) fails on a retired CTA label (in
@@ -173,7 +175,7 @@ both), not `lucide-react`.
   providers, no Navbar, no analytics, and the plain `wa.me` and `tel:` links. Its phone
   number goes through `check-consistency`
 - Site-wide client pieces mount inside `src/app/providers.tsx` (`StatusRegion`, `TapFeedback`,
-  `NavProgress`, `ImageFallback`, `RegisterSW`), never as a new import in a root layout
+  `NavProgress`, `ImageFallback`, `RegisterSW`, `FrameGuard`), never as a new import in a root layout
 - Every state the visitor is told about is a `StatePanel` (specs in `design.md`): inline next
   to what it is about, an overlay through `lib/status.ts`, or a page. There are no toasts.
   Nothing that reports a failure may load from a lazy chunk: offline, the chunk fails too and
@@ -289,9 +291,54 @@ offline. It ships after the rest of the mobile redesign, in its own release.
   kill version deployed for months. It unregisters itself and reloads the tabs it controlled.
 - A first-ever visit made offline still gets the browser's own error page.
 
+## Framing
+
+SM Supports' Projects page (`https://smsupports.com`, the owner's studio site) shows this
+site live inside a sandboxed iframe. It is the only site that may frame our pages, and
+nothing else of ours may be framed at all.
+
+- Pages: the `/*` rule in `public/_headers` sends
+  `Content-Security-Policy: frame-ancestors 'self' https://smsupports.com`, and no page gets
+  `X-Frame-Options`: that header can only say "nobody" or "same site", so a browser that
+  reads it would refuse SM Supports too. `www.smsupports.com` is a different origin and is
+  refused; a new framer is a change to that one line.
+- Files: one rule per file type (`/*.webp`, `/*.js`, `/*.txt` and so on) adds
+  `frame-ancestors 'none'` and `X-Frame-Options: DENY`. Pages sends both policies (as two
+  header lines; `wrangler pages dev` joins them into one value) and a browser enforces
+  every policy, so `'none'` wins. That works only
+  because a page's URL has no extension: no rule that reaches a page may set
+  `Content-Security-Policy`. A new file type needs a rule.
+- `/api/*` is closed to every frame by `functions/api/_middleware.ts` (`frame-ancestors 'none'`
+  and `X-Frame-Options: DENY` on every response, the fall-through 404 included), because
+  `_headers` never reaches a Function's own response. The site has no sign-in, account,
+  cart or admin pages. If one is ever added, close it the same way, and make `FrameGuard`
+  open links to it in a new tab: a page change inside the app never asks for headers.
+- A framed page is a preview, not a visit. `isFramed()` (`src/lib/framed.ts`) is true inside
+  any frame: no gtag stub, no gtag.js, no Ads tag, no Tawk, no event, and the phone menu
+  has no Live chat row. The two inline scripts in `ThirdPartyScripts` repeat the test in
+  their own text because they can't import it; a new tag or widget needs the same guard.
+- Contact leaves the frame. `FrameGuard` (in `providers.tsx`) opens WhatsApp, Call and email
+  links as the same page on the real site in a new tab, where the visit and the tap are
+  counted, and links to `/api` or a file as they are. Send on the contact form opens the
+  page's `#contact-form` on the real site instead of sending (`openFormOnSite()`; FrameGuard
+  stops the form's submit, and `press()` in `ContactSection` checks too, for the panel
+  buttons that mean Send). What was typed stays behind (never in a URL). Turnstile's loader
+  (`CloudflareTurnstile`) does nothing in a frame, at any width. A cross-site frame gets no
+  SameSite cookies either. Browsing other pages stays in the frame. A new way to reach the
+  business (another messenger, a booking link) needs a line in `outsideFrame()`.
+- `check-frame-headers` (in `npm run check` and the deploy) applies `out/_headers` to every
+  file in `out/` the way Pages does: every page open to smsupports.com only, every other
+  file closed, and the middleware in place. `node scripts/audit-frame.mjs` tries the lot in
+  Chrome: allowed and refused framers, closed files and `/api`, nothing requested or queued
+  inside the frame, and the contact actions opening new tabs.
+- Qatar's redirect rule sends a framed `https://alarabiacarpets.com/` to `/ar` like any
+  other visit (a frame has no `site_lang` cookie). `?lang=en` on the framed URL keeps the
+  first page English.
+
 ## Analytics
 
-All tracking goes through `src/lib/analytics.ts`. Each WhatsApp tap fires the Ads
+All tracking goes through `src/lib/analytics.ts`. Nothing is sent from a page shown inside
+a frame (see Framing). Each WhatsApp tap fires the Ads
 `whatsappClick` conversion and GA4 `whatsapp_click {source}`; `conversion={false}` on
 `WhatsAppLink` (the Sent panel's follow-up) sends GA4 only. `BAR_SENDS_ADS` (true) decides
 whether the action bar's and the pill's taps count for Ads; the owner reviews `sticky_bar:*`

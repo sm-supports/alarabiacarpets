@@ -3,29 +3,32 @@
 # Needs ffmpeg (brew install ffmpeg) and the repo's node_modules (sharp, for the WebP posters).
 # Run it from the repo root:
 #
-#   bash scripts/encode-hero-video.sh <source.mp4> <scratch-out-dir> <hash8> [cuts]
+#   bash scripts/encode-hero-video.sh <source.mp4> <scratch-out-dir> <hash8> <cut>
+#   START=0 END=7.86 bash scripts/encode-hero-video.sh <portrait.mp4> <out> <hash8> tall
 #
-# <hash8> is the first 8 hex characters of `shasum -a 256 <source.mp4>`. [cuts] is "wide band"
-# (the default), or one of them. /video/* is served immutable, so a file must never be encoded
-# again under a name that is already live: for a new clip or a changed cut, give the files new
-# names, update src/lib/hero-media.ts, and delete the old files. START and END were chosen for
-# Pexels 7407016; pick them again for a new clip.
+# <hash8> is the first 8 hex characters of `shasum -a 256 <source.mp4>`. Each cut comes from its
+# own source clip, so name one cut per run. /video/* is served immutable, so a file must never
+# be encoded again under a name that is already live: for a new clip or a changed cut, give the
+# files new names, update src/lib/hero-media.ts, and delete the old files. START and END (env,
+# seconds) default to the part of Pexels 7407016 the wide cut uses; set them for another clip.
 #
-# The two cuts:
-#   wide  From md (768px) up, behind the hero's text: the source's 1.9:1 frame at 1280 wide,
-#         lightly blurred, under a cream veil. Targets: webm <= 0.9 MB, mp4 <= 1.4 MB. Its poster
-#         must stay above about 0.06 bits per pixel at 2560x1376: below that, Chrome treats it
-#         as a placeholder and the later video frame becomes the page's LCP.
-#   band  Below md, a full-width band at the top of the hero, nothing over it: the whole 1.9:1
-#         frame at 960 wide, sharp (no blur), so every part of the scene reads on a phone.
-#         Targets: webm <= 0.6 MB, mp4 <= 0.8 MB.
+# The cuts:
+#   wide  From md (768px) up, behind the hero's text, from Pexels 7407016 (landscape): the
+#         1.9:1 frame at 1280 wide, lightly blurred, under a cream veil. Targets: webm <= 0.9 MB,
+#         mp4 <= 1.4 MB. Its poster must stay above about 0.06 bits per pixel at 2560x1376:
+#         below that, Chrome treats it as a placeholder and the later video frame becomes the
+#         page's LCP.
+#   tall  Below md, behind the hero's text, from Pexels 6801512 (9:16 portrait, the owner's
+#         choice of 2026-12-08): 720x1280, sharp, under a top-down cream veil. Targets:
+#         webm <= 0.6 MB, mp4 <= 0.8 MB. The whole clip loops (START=0 END=7.86).
+#   band  Retired 2026-12-08 (a full-width 960-wide band of 7407016 above the text on phones).
 #
 # The loop is source [START, END] with the last XF seconds dissolved into the first XF, so the
 # loop's last frame flows into its first.
 set -euo pipefail
-SRC="$1"; OUT="$2"; H="$3"; CUTS="${4:-wide band}"
-WM=30; WW=42; BM=31; BW=46   # CRF: wide mp4, wide webm, band mp4, band webm
-START=0.0; END=18.5; XF=1.0
+SRC="$1"; OUT="$2"; H="$3"; CUTS="${4:?name the cut: wide or tall}"
+WM=30; WW=42; TM=25; TW=36   # CRF: wide mp4, wide webm, tall mp4, tall webm
+START="${START:-0.0}"; END="${END:-18.5}"; XF=1.0
 T=$(echo "$END - $START" | bc); OFF=$(echo "$T - 2*$XF" | bc)
 mkdir -p "$OUT"
 loop() { # $1 = per-size filter, $2 = near-lossless intermediate
@@ -54,11 +57,11 @@ for cut in $CUTS; do
       x264 "$OUT/int-wide.mp4" "$WM" "$OUT/hero-$H-wide.mp4"
       vp9 "$OUT/int-wide.mp4" "$WW" "$OUT/hero-$H-wide.webm"
       poster wide 85 ;;
-    band)
-      loop "scale=960:-2" "$OUT/int-band.mp4"
-      x264 "$OUT/int-band.mp4" "$BM" "$OUT/hero-$H-band.mp4"
-      vp9 "$OUT/int-band.mp4" "$BW" "$OUT/hero-$H-band.webm"
-      poster band 70 ;;
+    tall)
+      loop "scale=720:-2" "$OUT/int-tall.mp4"
+      x264 "$OUT/int-tall.mp4" "$TM" "$OUT/hero-$H-tall.mp4"
+      vp9 "$OUT/int-tall.mp4" "$TW" "$OUT/hero-$H-tall.webm"
+      poster tall 88 ;;
     *) echo "unknown cut: $cut" >&2; exit 1 ;;
   esac
 done

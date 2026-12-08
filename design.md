@@ -503,25 +503,30 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
 ### Section Patterns
 
 #### Hero Section
-- Min height: the first screen under the header from md (`100svh - 4rem`); short screens (up to
-  820px tall) get tighter spacing and a 4rem headline so the logos stay on that screen
+- Height: from md the first screen under the header (`100svh - 4rem`); short screens (up to
+  820px tall) get tighter spacing and a 4rem headline so the logos stay on that screen. Below md
+  exactly the space between the header and the action bar (`100svh - 7.5rem - safe area`), as a
+  minimum, so the bar never sits over the hero's own buttons
 - Center-aligned content
 - Large typography
-- Video (Home, 2026-11-24; phone layout 2026-12-01). From md, a looping furnishing video behind
-  the text under a cream veil (`.hero-veil`, a radial gradient about 88% behind the text and
-  50% at the edges), so the text keeps the contrast it has on the plain background. Layers in
-  paint order: the poster (the loop's first frame, `.hero-poster`), the video (`.hero-video`,
-  fades in once playing), the veil, then the content. Below md the video is a full-width band
-  at the top of the hero (`.hero-media`, the whole 1.9:1 frame, sharp, no veil), then the text
-  on the cream background.
+- Video (Home, 2026-11-24; phone layout 2026-12-08). A looping furnishing video fills the hero
+  behind the text at every width. Layers in paint order: the poster (the loop's first frame,
+  `.hero-poster`), the video (`.hero-video`, fades in once playing), the cream veil
+  (`.hero-veil`), then the content. From md: a landscape clip under a radial veil, about 88%
+  behind the text and 50% at the edges. Below md: a 9:16 portrait clip framed low (the sofa and
+  the hand), under a top-down veil, about 93% behind the headline and clear by 70% down.
+- Phone actions: one `.cta` button and a text link with a gold underline (`.hero-cta-2`), so
+  the hero never shows a second row of pill buttons above the action bar. The trust indicators
+  are small white chips on phones (`.ti`), icon and two lines from sm
 - Client logos (`.hl`, 2026-12-01) at the foot of the hero: a small grey uppercase label, then
   the logos in full colour sliding right to left in both languages at a constant speed (about
   36px/s on phones and 48px/s from md, one new logo about every 3 s), with soft fades at both
-  edges. Hover pauses it; reduced motion shows a still row to swipe.
+  edges. Hover pauses it; reduced motion shows a still row to swipe. On phones the strip sits
+  on a white glass band (80%, blurred) over the video.
 - Pause button `.hero-pause`: 44px round, white with a hairline border, forest icon (Pause /
-  Play from the sprite). It stops the video and the logos. It sits on the band's bottom-end
-  corner on phones and top-end from md, clear of the WhatsApp pill and the Tawk bubble, and
-  shows whenever something moves.
+  Play from the sprite). It stops the video and the logos. It sits bottom-end just above the
+  logo band on phones and top-end from md, clear of the action bar, the WhatsApp pill and the
+  Tawk bubble, and shows whenever something moves.
 
 #### Product Showcase
 - Full-width images

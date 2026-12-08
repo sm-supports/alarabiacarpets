@@ -6,8 +6,8 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import { HERO_VIDEO, HERO_WIDE_QUERY } from "@/lib/hero-media";
 
 /**
- * Home hero's loop over the poster HeroSection renders in the static HTML (below md the band at
- * the top of the hero, from md the background behind the text), and the button that stops the
+ * Home hero's background loop over the poster HeroSection renders in the static HTML (the
+ * portrait "tall" cut below md, the landscape "wide" cut from md), and the button that stops the
  * hero's motion: this video and the client logos (HeroLogos).
  *
  * Nothing here is in the static HTML, and nothing downloads before the page has loaded: the
@@ -89,7 +89,7 @@ export default function HeroVideo() {
     if (!moving) return;
     setUserPaused(readPaused());
     const wide = window.matchMedia(HERO_WIDE_QUERY);
-    const pick = () => setSources(wide.matches ? HERO_VIDEO.wide : HERO_VIDEO.band);
+    const pick = () => setSources(wide.matches ? HERO_VIDEO.wide : HERO_VIDEO.tall);
     let started = false;
     const cancel = afterLoadAndIdle(() => {
       if (!dataAllowed()) return;

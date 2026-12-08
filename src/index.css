@@ -1309,45 +1309,79 @@
   .ft-go { @apply max-md:pt-6; }
 }
 
-/* Home hero (HeroSection, HeroVideo, HeroLogos; the owner's layout of 2026-12-01).
-   Below md the hero is a column: the video as a full-width band (.hero-media: the whole 1.9:1
-   frame, sharp, nothing over it), the text on the cream background, then the client logos.
-   From md the hero fills the first screen under the 4rem header: .hero-media fills it behind
-   the text under a cream veil, strongest behind the text so the headline and the small text keep
-   the contrast they have on the plain background, and the logos sit at its foot over a white
-   fade. The video has the poster's box, never a larger one (see HeroVideo). The pause button
-   stops the video and the logos; it sits on the band's bottom-end corner on phones and the
-   hero's top-end from md, clear of the WhatsApp pill and the Tawk bubble. */
+/* Home hero (HeroSection, HeroVideo, HeroLogos). The video fills the hero behind the text at
+   every width, under a cream veil that keeps the text's contrast.
+   Phones (the owner's layout of 2026-12-08): a 9:16 portrait clip, framed low so the sofa and
+   the hand stay in view, under a top-down veil that is strongest behind the headline and clear
+   by two thirds down. The hero is exactly the space between the 3.5rem header and the 4rem
+   action bar, so the bar never sits over the hero's own buttons: the text runs from the top,
+   one button and a text link, small trust chips, and the client logos on a glass band at the
+   foot. A short phone scrolls rather than squash (min-height, not height).
+   From md: the landscape clip under a radial veil, the hero fills the first screen under the
+   4rem header, and the logos sit at its foot over a white fade.
+   The video has the poster's box, never a larger one (see HeroVideo). The pause button stops
+   the video and the logos; it sits at the hero's top-end corner, clear of the action bar, the
+   WhatsApp pill and the Tawk bubble. */
 @layer components {
-  .hero { @apply relative flex flex-col overflow-hidden bg-gradient-subtle md:min-h-[calc(100svh-4rem)]; }
-  .hero-media {
-    @apply relative w-full shrink-0 overflow-hidden aspect-[2048/1080] md:absolute md:inset-0 md:aspect-auto;
+  .hero {
+    @apply relative flex flex-col overflow-hidden bg-gradient-subtle md:min-h-[calc(100svh-4rem)];
   }
-  .hero-body { @apply relative z-10 pt-7 pb-7 md:flex md:flex-1 md:flex-col md:justify-center md:py-10; }
-  .hero-poster, .hero-video { @apply absolute inset-0 h-full w-full object-cover; }
+  .hero-media { @apply absolute inset-0 overflow-hidden; }
+  .hero-body { @apply relative z-10 flex-1 pt-5 pb-4 md:flex md:flex-col md:justify-center md:py-10; }
+  .hero-poster, .hero-video {
+    @apply absolute inset-0 h-full w-full object-cover max-md:object-[50%_78%];
+  }
   .hero-video { opacity: 0; transition: opacity 700ms ease-out; }
   .hero-video.is-on { opacity: 1; }
   .hero-veil {
-    @apply absolute inset-0 max-md:hidden;
-    background: radial-gradient(ellipse 75% 70% at 50% 48%,
-      rgb(250 250 250 / 0.88) 0%, rgb(250 250 250 / 0.8) 55%, rgb(250 250 250 / 0.5) 100%);
+    @apply absolute inset-0;
+    background: linear-gradient(to bottom, rgb(250 250 250 / 0.93) 0%, rgb(250 250 250 / 0.86) 40%,
+      rgb(250 250 250 / 0.4) 58%, rgb(250 250 250 / 0) 70%);
   }
+  /* Phones: bottom-end, just above the logo band (about 6rem tall), over the open part of the
+     video. From md: top-end. */
   .hero-pause {
-    @apply absolute z-20 bottom-3 end-3 md:bottom-auto md:top-4 md:end-5 flex h-11 w-11 items-center
+    @apply absolute z-20 bottom-[6.75rem] end-3 md:bottom-auto md:top-4 md:end-5 flex h-11 w-11 items-center
       justify-center rounded-full border border-gray-200/70 bg-white/85 text-forest-900 shadow-subtle
       transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2
       focus-visible:ring-gold-500 focus-visible:ring-offset-2;
   }
   .hero-pause svg { @apply h-4 w-4; }
+  .hero-sub {
+    @apply mx-auto mb-5 max-w-2xl px-2 text-[0.9375rem] leading-relaxed text-gray-700
+      sm:mb-10 sm:text-lg md:text-xl md:text-gray-600;
+  }
+  /* Phones: the second hero action is a text link with a gold underline, not a second pill. */
+  .hero-cta-2 {
+    @apply max-md:border-transparent max-md:bg-transparent max-md:px-2 max-md:underline
+      max-md:decoration-gold-500 max-md:decoration-2 max-md:underline-offset-[6px] max-md:hover:bg-transparent;
+  }
+  /* Trust indicators: one row of small chips on phones; icon and two lines from md. */
+  .ti-row {
+    @apply flex flex-wrap items-center justify-center gap-1.5 sm:gap-8 md:gap-12;
+  }
+  .ti {
+    @apply flex flex-shrink-0 items-center gap-1 rounded-full bg-white/85 py-1 pe-2 ps-1 shadow-subtle
+      sm:gap-3 sm:bg-transparent sm:p-0 sm:shadow-none;
+  }
+  .ti-icon { @apply flex h-5 w-5 items-center justify-center rounded-full sm:h-10 sm:w-10; }
+  .ti-icon svg { @apply h-3 w-3 sm:h-5 sm:w-5; }
+  .ti-title { @apply whitespace-nowrap text-[11px] font-semibold text-forest-900 sm:text-sm; }
+  .ti-sub { @apply whitespace-nowrap text-xs text-gray-500 max-sm:hidden; }
 
   /* The client logos (HeroLogos): two identical sets in one track that slides left by one
      set's width, so the loop has no seam. The pace is a constant speed: 14 logos of 7rem take
      44s on phones (about 36px/s, a new logo every 3s), and of 10rem take 47s from md (about
      48px/s, the same rhythm). Change the slot widths and --hl-time together. */
-  .hl { @apply relative z-10 w-full pb-6 md:pb-7; --hl-time: 44s; }
+  /* On phones the strip is a glass band over the video, so the dark logos read on it. */
+  .hl {
+    @apply relative z-10 w-full border-t border-white/70 bg-white/80 pb-2 pt-2.5 backdrop-blur-md
+      md:border-0 md:bg-transparent md:pb-7 md:pt-0 md:backdrop-blur-none;
+    --hl-time: 44s;
+  }
   .hl-label {
-    @apply mb-1.5 px-4 text-center font-poppins text-xs font-medium uppercase text-gray-500
-      tracking-wider rtl:tracking-normal;
+    @apply mb-1 px-4 text-center font-poppins text-[11px] font-medium uppercase text-gray-500
+      tracking-wider rtl:tracking-normal md:mb-1.5 md:text-xs;
   }
   .hl-viewport {
     @apply relative overflow-hidden;
@@ -1363,6 +1397,15 @@
 @media (min-width: 768px) {
   .hl { --hl-time: 47s; }
   .hl-item img { height: var(--hl-d); max-width: 144px; }
+  .hero-veil {
+    background: radial-gradient(ellipse 75% 70% at 50% 48%,
+      rgb(250 250 250 / 0.88) 0%, rgb(250 250 250 / 0.8) 55%, rgb(250 250 250 / 0.5) 100%);
+  }
+}
+/* Phones: the hero is the space between the header (3.5rem) and the action bar (4rem plus the
+   safe area; see the bar's padding at the end of this file). Change them together. */
+@media (max-width: 767.98px) {
+  .hero { min-height: calc(100svh - 7.5rem - env(safe-area-inset-bottom)); }
 }
 /* Short laptop screens (1366x657, 1440x800): tighter spacing and a 4rem headline, so the
    logos stay on the first screen with the text. Measured 2026-12-01: 742px of hero content

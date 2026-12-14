@@ -20,7 +20,7 @@ import Breadcrumb, { type Crumb } from "@/components/Breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check } from "@/components/icons";
 import { categoryLabelFor, findProduct, getProducts, servicesForProductL } from "@/data/localized";
-import { cardImagePath, fullImage, fullImagePath } from "@/lib/card-image";
+import { cardImagePath, fullImage, fullImagePath, toneStyle } from "@/lib/card-image";
 import { formatFromPrice, getDict, localePath, type Locale } from "@/i18n";
 import {
   absoluteUrl,
@@ -137,7 +137,7 @@ export default function ProductDetailView({ locale, productId }: { locale: Local
             <div className="pd-card">
               <ProductMedia
                 alt={productImageAlt(product, locale)}
-                {...(videoSrc ? { src: poster } : fullImage(product.imageSrc, "(min-width:1024px) 50vw, 66vw"))}
+                {...(videoSrc ? { src: poster, style: toneStyle(product.imageSrc) } : fullImage(product.imageSrc, "(min-width:1024px) 50vw, 66vw"))}
                 videoSrc={videoSrc}
                 slides={slides}
                 poster={slides.some((slide) => slide.type === "video") ? poster : undefined}

@@ -1,7 +1,7 @@
 import ProductCard from "@/components/ProductCard";
 import type { Product } from "@/data/products";
 import { formatFromPrice, getDict, localePath, type Locale } from "@/i18n";
-import { cardImagePath } from "@/lib/card-image";
+import { cardImagePath, imageTone } from "@/lib/card-image";
 import { productImageAlt } from "@/lib/seo";
 
 /**
@@ -44,8 +44,10 @@ export default function ProductsGrid({ products, locale }: { products: Product[]
           // Props the card can work out itself stay out of the hydration data: the
           // poster when it is the first image slide, and in English the analytics name.
           // Left out, not passed as undefined, which is serialised too.
+          const tone = imageTone(product.imageSrc);
           const derived = {
             ...(product.analyticsName && { analyticsName: product.analyticsName }),
+            ...(tone && { tone }),
             ...(poster !== media.find((item) => item.type === "image")?.src && { poster }),
           };
           return (

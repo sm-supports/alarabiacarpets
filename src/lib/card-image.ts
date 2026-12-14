@@ -1,4 +1,5 @@
 import "server-only";
+import type { CSSProperties } from "react";
 import manifestJson from "@/data/image-manifest.json";
 
 /**
@@ -10,11 +11,17 @@ import manifestJson from "@/data/image-manifest.json";
  * `card` copies are cropped to 4:3, for grids. `full` copies are uncropped, for hero
  * images and for tiles that are not 4:3, where a second crop would change the framing.
  * og:image and JSON-LD keep pointing at the originals.
+ *
+ * Every photo also has a tone, its average colour, which the <img> paints in its own box
+ * until the photo arrives (`--t`, read by the `img` rule in src/index.css). `cardImage` and
+ * `fullImage` include it; with the `*Path` forms, add `style={toneStyle(src)}`.
  */
 type Variant = [width: number, url: string];
 interface Entry {
   c?: Variant[];
   f?: Variant[];
+  /** Average colour, "#rrggbb". */
+  t?: string;
 }
 const manifest = manifestJson as unknown as Record<string, Entry>;
 
@@ -22,6 +29,22 @@ export interface ImageAttrs {
   src: string;
   srcSet?: string;
   sizes?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * `{ "--t": tone }` for an <img>'s style: the photo's average colour, shown while it loads.
+ * A custom property rather than background-color, because it is half the bytes and pages
+ * sit close to the 10% text-to-HTML floor. Undefined for anything without a tone.
+ */
+export function toneStyle(src: string): CSSProperties | undefined {
+  const tone = manifest[src]?.t;
+  return tone ? ({ "--t": tone } as CSSProperties) : undefined;
+}
+
+/** The photo's average colour alone, for client components that take plain props. */
+export function imageTone(src: string): string | undefined {
+  return manifest[src]?.t;
 }
 
 function variants(src: string, kind: "c" | "f"): Variant[] | undefined {
@@ -43,8 +66,10 @@ function pick(list: Variant[], width: number): string {
 function attrs(list: Variant[] | undefined, src: string, sizes: string): ImageAttrs {
   if (!list) return { src };
   const largest = list[list.length - 1][1];
-  if (list.length === 1) return { src: largest };
-  return { src: largest, srcSet: list.map(([w, url]) => `${url} ${w}w`).join(", "), sizes };
+  const style = toneStyle(src);
+  const tone = style ? { style } : {};
+  if (list.length === 1) return { src: largest, ...tone };
+  return { src: largest, srcSet: list.map(([w, url]) => `${url} ${w}w`).join(", "), sizes, ...tone };
 }
 
 /** One 4:3 URL. Use where the page is close to the 10% text-to-HTML floor. */

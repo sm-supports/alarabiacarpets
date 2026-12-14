@@ -6,7 +6,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Breadcrumb, { type Crumb } from "@/components/Breadcrumb";
 import { getCategories, getProducts } from "@/data/localized";
-import { cardImagePath } from "@/lib/card-image";
+import { cardImagePath, toneStyle } from "@/lib/card-image";
 import Link from "next/link";
 import { formatFromPrice, getDict, localePath, type Locale } from "@/i18n";
 import {
@@ -84,6 +84,7 @@ export default function ProductsView({ locale }: { locale: Locale }) {
                   <div className="cat-media">
                     <img
                       src={cardImagePath(c.heroImage)}
+                      style={toneStyle(c.heroImage)}
                       alt={c.heroImageAlt}
                       // Only the first row on a phone is above the fold. No fetchPriority:
                       // React turns each high-priority image into a preload link that
@@ -92,18 +93,19 @@ export default function ProductsView({ locale }: { locale: Locale }) {
                       decoding="async"
                       className="rel-img"
                     />
-                    {/* Real text, not part of the photo: pricing questions are a large
-                        share of what people ask AI tools about flooring in Qatar. */}
-                    {c.priceFrom && (
-                      <span className="cat-price">
-                        {formatFromPrice(c.priceFrom, c.priceUnit, locale)}
-                      </span>
-                    )}
                   </div>
                   <div className="p-3 sm:p-4">
                     <h3 className="cat-title">
                       {c.label}
                     </h3>
+                    {/* Real text, not part of the photo: pricing questions are a large
+                        share of what people ask AI tools about flooring in Qatar. Under the
+                        name, not over the photo, which it used to cover (PR-05). */}
+                    {c.priceFrom && (
+                      <p className="cat-price">
+                        {formatFromPrice(c.priceFrom, c.priceUnit, locale)}
+                      </p>
+                    )}
                   </div>
                 </Link>
               ))}

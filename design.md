@@ -31,22 +31,33 @@ A comprehensive design system for the Al Arabia Carpets website, inspired by App
 
 ### Neutral Colors
 
-| Name | Hex | RGB | Usage |
-|------|-----|-----|-------|
-| Snow | `#FAFAFA` | rgb(250, 250, 250) | Page backgrounds |
-| Pure White | `#FFFFFF` | rgb(255, 255, 255) | Card surfaces, contrast |
-| Near Black | `#1D1D1F` | rgb(29, 29, 31) | Primary text |
-| Stone Gray | `#86868B` | rgb(134, 134, 139) | Secondary text, captions |
-| Light Gray | `#F5F5F7` | rgb(245, 245, 247) | Subtle backgrounds |
-| Border Gray | `#D2D2D7` | rgb(210, 210, 215) | Borders, dividers |
+Warm, to sit with the cream veil, gold and wood (2026-12, `docs/premium/prd.md` PR-04). They
+replaced cool Apple greys. Tailwind's `neutral` and `gray` keys are both this one scale
+(`tailwind.config.ts`), and the CSS variables in `src/index.css` use the same values.
+
+| Name | Hex | Scale step | Usage |
+|------|-----|-----------|-------|
+| Ivory | `#FAF8F4` | 50 | Page background (`--background`) |
+| Pure White | `#FFFFFF` | | Card surfaces, contrast |
+| Sand | `#F1ECE3` | 100 | Alternate section background, chips (`--secondary`, `--muted`) |
+| Hairline | `#E3DCCF` | 200 | Dividers and card borders (`--border`); decoration only, 1.3:1 |
+| Field line | `#8F8679` | | Input and control borders (`--input`), 3.4:1 on Ivory |
+| Warm Stone | `#6E665C` | 500 | Secondary text, captions (`--muted-foreground`), 5.3:1 on Ivory |
+| Ink | `#2A2723` | 800 | Body text (`--foreground`); headings stay Deep Forest |
+
+Text on gold is always Deep Forest (6.6:1), never white (2.3:1; `--accent-foreground`). Gold
+`#C5A572` on a light background is ornament only (2.2:1); small gold text on light uses Gold
+800 `#675230` (7.0:1). Small teal text on Ivory uses Teal 600 `#3E6459` (6.2:1). The full
+contrast table is in the PRD, section 7.2.
 
 ### Semantic Colors
 
-| Name | Hex | Usage |
-|------|-----|-------|
-| Success | `#34C759` | Success states |
-| Warning | `#FF9500` | Warning states |
-| Error | `#FF3B30` | Error states |
+As built in `StatePanel` (`.sp-badge`, `.sp-badge-fail`); no other status colours.
+
+| Name | Colours | Usage |
+|------|---------|-------|
+| Good news | Deep Forest on Teal 100 (11.6:1) | Sent, back online, saved |
+| Failure | Red 800 on Red 100 (6.8:1) | Not sent, offline, no reply |
 
 ### Gradient Definitions
 
@@ -61,7 +72,7 @@ A comprehensive design system for the Al Arabia Carpets website, inspired by App
 --gradient-text: linear-gradient(135deg, #C5A572 0%, #E8D5B5 100%);
 
 /* Subtle background gradient */
---gradient-subtle: linear-gradient(180deg, #FAFAFA 0%, #F5F5F7 100%);
+--gradient-subtle: linear-gradient(180deg, #FAF8F4 0%, #F1ECE3 100%);
 ```
 
 ---
@@ -289,6 +300,7 @@ and the breadcrumbs.
 | `.cta` | Deep Forest fill, white text | Light backgrounds |
 | `.cta-dark` | Rich Gold fill, Deep Forest text | Forest bands (page headers, the form, closing sections) |
 | `.cta-2` | White, 1px forest outline at 30% | The secondary action beside a primary one |
+| `.cta-link` | Words with a 2px gold underline, no fill or outline | The quiet second action beside a `.cta` (Home's showcases), so a section never shows two equal buttons. 48px tall |
 
 All three: `inline-flex`, at least 48px tall (`min-h-12`), full radius, 14px (`text-sm`)
 semibold, `px-4 py-3` (`md:px-6`), 8px gap, a 16px icon, `text-wrap: balance`, pressed
@@ -516,7 +528,9 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
   behind the text and 50% at the edges. Below md: a 9:16 portrait clip framed low (the sofa and
   the hand), under a top-down veil, about 93% behind the headline and clear by 70% down.
 - Phone actions: one `.cta` button and a text link with a gold underline (`.hero-cta-2`), so
-  the hero never shows a second row of pill buttons above the action bar. The trust indicators
+  the hero never shows a second row of pill buttons above the action bar. "Our Services" ends
+  with an arrow, like "Explore Collection": a Play icon would promise a video
+  (`check-consistency` fails any link that carries Play). The trust indicators
   are small white chips on phones (`.ti`), icon and two lines from sm
 - Client logos (`.hl`, 2026-12-01) at the foot of the hero: a small grey uppercase label, then
   the logos in full colour sliding right to left in both languages at a constant speed (about
@@ -532,6 +546,9 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
 - Full-width images
 - Alternating image/text layout
 - Generous whitespace
+- Feature chips (`.sc-pills`) wrap to a second line; they never scroll out of sight
+  (`audit-mobile --strict` fails clipped content)
+- One button, "View Range" (`.cta`), and the quote beside it as a `.cta-link`
 
 #### Feature Grid
 - 3-column on desktop
@@ -545,7 +562,7 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
 ### Style Guidelines
 - Line weight: 1.5px
 - Size scale: 16px, 20px, 24px, 32px
-- Color: Inherit from text or `#86868B`
+- Color: Inherit from text or Warm Stone `#6E665C`
 - Style: Lucide shapes, served from the sprite (`@/components/icons`, `public/icons/<hash>.svg`), not `lucide-react`
 
 ---
@@ -562,6 +579,9 @@ give back (`.bc a`, `.rel-all`, `.idx-more`, `.chip-link`, `.faq-q`). `scripts/a
 - Border radius: 16px - 24px
 - Optional subtle shadow
 - Lazy loading for below-fold images
+- Every catalogue photo paints its own average colour in its box until it arrives (`--t`,
+  from the manifest's `t`; `src/lib/card-image.ts`), never a grey or empty box
+- Text never sits on a catalogue tile's photo: prices go under the name (`.cat-price`)
 
 ---
 

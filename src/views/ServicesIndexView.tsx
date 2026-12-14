@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import Breadcrumb, { type Crumb } from "@/components/Breadcrumb";
 import { getServices } from "@/data/localized";
-import { fullImagePath } from "@/lib/card-image";
+import { fullImagePath, toneStyle } from "@/lib/card-image";
 import { getDict, localePath, type Locale } from "@/i18n";
 import {
   buildBreadcrumb,
@@ -85,6 +85,7 @@ export default function ServicesIndexView({ locale }: { locale: Locale }) {
                         <div className="aspect-[16/9] overflow-hidden bg-neutral-100">
                           <img
                             src={fullImagePath(service.heroImage)}
+                            style={toneStyle(service.heroImage)}
                             alt={service.heroImageAlt ?? service.heading}
                             loading="lazy"
                             decoding="async"

@@ -2,7 +2,7 @@
 
 
 import { ImageIcon, Video, ChevronLeft, ChevronRight, Play } from "@/components/icons";
-import { memo, useCallback, useState, useRef, useEffect } from "react";
+import { memo, useCallback, useState, useRef, useEffect, type CSSProperties } from "react";
 import type { ProductMedia } from "@/data/products";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,6 +29,8 @@ interface ProductCardProps {
   poster?: string;
   /** Slides. Image `src` values are already the card-sized copies (see ProductsGrid). */
   media?: ProductMedia[];
+  /** The cover photo's average colour, painted in the photo box while it loads (PR-03). */
+  tone?: string;
   onClick?: () => void;
   /** Product detail URL. When set the title renders as a real crawlable anchor. */
   href?: string;
@@ -43,6 +45,7 @@ const ProductCard = memo(function ProductCard({
   price,
   poster,
   media = [],
+  tone,
   onClick,
   href,
   imageAlt
@@ -174,6 +177,8 @@ const ProductCard = memo(function ProductCard({
         <div
           ref={scrollContainerRef}
           className="pc-track"
+          // --t is inherited by every slide's <img> (the img rule in index.css).
+          style={tone ? ({ "--t": tone } as CSSProperties) : undefined}
         >
           {(hydrated ? displayMedia : displayMedia.slice(0, 1)).map((item, index) => (
             <div

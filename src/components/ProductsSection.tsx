@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import Link from "next/link";
 import { products } from "@/data/products";
 import { getCategory } from "@/data/categories";
-import { cardImagePath, fullImagePath } from "@/lib/card-image";
+import { cardImagePath, fullImagePath, toneStyle } from "@/lib/card-image";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getDict, localePath, type Locale } from "@/i18n";
@@ -103,6 +103,7 @@ function ProductShowcase({
             <div className="sc-frame group">
               <img
                 src={cardImagePath(product.imageSrc)}
+                style={toneStyle(product.imageSrc)}
                 alt={copy.name}
                 className="sc-img"
                 loading="lazy"
@@ -127,8 +128,9 @@ function ProductShowcase({
               {copy.description}
             </p>
 
-            {/* Features - Horizontal scroll on mobile */}
-            <div className="flex gap-2 sm:gap-3 mb-6 sm:mb-8 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
+            {/* Features: they wrap to a second line rather than scroll, so none is ever cut
+                off at the box's edge. */}
+            <div className="sc-pills">
               {copy.features.map((feature) => (
                 <span
                   key={feature}
@@ -142,8 +144,9 @@ function ProductShowcase({
               ))}
             </div>
 
-            {/* CTAs: side by side when both fit, else stacked full width (.cta-pair) */}
-            <div className="cta-pair">
+            {/* One button per section: View Range, with the quote beside it as a quiet text
+                link (.cta-link), so the visitor never weighs two equal buttons. */}
+            <div className="cta-pair sm:items-center">
               <Link
                 href={lp(product.href)}
                 className="group cta cta-m"
@@ -155,7 +158,7 @@ function ProductShowcase({
               <WhatsAppLink
                 message={t.common.quoteMessage(copy.name)}
                 source={`showcase:${product.id}`}
-                className="cta-2 cta-m"
+                className="cta-link"
               >
                 <WhatsAppIcon />
                 {t.nav.getFreeQuote}
@@ -215,6 +218,7 @@ export default function ProductsSection({ locale }: { locale: Locale }) {
                 {/* Uncropped copy: the tile is 4:5 or square, not 4:3. */}
                 <img
                   src={fullImagePath(product.imageSrc)}
+                  style={toneStyle(product.imageSrc)}
                   alt={t.showcase.moreAlt(t.showcase.more[product.id])}
                   className="more-img"
                   loading="lazy"

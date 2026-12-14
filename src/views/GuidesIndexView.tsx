@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import Breadcrumb, { type Crumb } from "@/components/Breadcrumb";
 import { getGuides } from "@/data/localized";
-import { fullImagePath } from "@/lib/card-image";
+import { fullImagePath, toneStyle } from "@/lib/card-image";
 import { getDict, localePath, type Locale } from "@/i18n";
 import {
   buildBreadcrumb,
@@ -77,6 +77,7 @@ export default function GuidesIndexView({ locale }: { locale: Locale }) {
                       <div className="aspect-[16/9] overflow-hidden bg-neutral-100">
                         <img
                           src={fullImagePath(guide.heroImage)}
+                          style={toneStyle(guide.heroImage)}
                           alt={guide.heroImageAlt}
                           loading="lazy"
                           decoding="async"

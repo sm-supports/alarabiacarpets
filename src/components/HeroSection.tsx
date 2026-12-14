@@ -2,7 +2,7 @@
 
 import HeroLogos from "@/components/HeroLogos";
 import HeroVideo from "@/components/HeroVideo";
-import { ArrowRight, Play } from "@/components/icons";
+import { ArrowRight } from "@/components/icons";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { HERO_POSTER, HERO_TALL_SIZE, HERO_WIDE_QUERY } from "@/lib/hero-media";
 
@@ -92,8 +92,10 @@ export default function HeroSection() {
               onClick={(event) => scrollToSection(event, 'services')}
               className="group cta-2 cta-l hero-cta-2"
             >
-              <Play />
+              {/* An arrow, not Play: this opens a section, and Play would promise a video
+                  (check-consistency fails a link that carries Play). */}
               {t.hero.ourServices}
+              <ArrowRight className="arrow-go" />
             </a>
                   </div>
 

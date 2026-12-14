@@ -20,6 +20,8 @@
  *    WhatsApp CTAs carry WhatsAppIcon and no cart, phone or chat icon; a .cta button with
  *    a WhatsApp label must carry it; a tel: link must not. (StatePanel's buttons render
  *    after hydration, so they are not read here; they are words only, design.md.)
+ *    No link carries the Play icon: Play promises a video, and a link opens a page
+ *    (docs/premium/prd.md, PR-01). Play belongs on controls that play media.
  * 2. Breadcrumbs. Every page but Home shows one trail (components/Breadcrumb.tsx) and has
  *    one BreadcrumbList, and the two agree step for step: names, links and the page.
  * 3. Phone, hours and the saved-message line. global-error.tsx, global-not-found.tsx (and
@@ -159,6 +161,7 @@ for (const { url, file } of pages) {
       if (!icons.has("whatsapp")) fail(where, "WhatsApp CTA without WhatsAppIcon");
       continue;
     }
+    if (tag === "a" && icons.has("play")) fail(where, "a link with the Play icon: Play is for controls that play media");
     if (RETIRED.includes(label)) fail(where, "retired CTA label");
     if (CONTACT_DETAIL.test(cls)) continue;
     const tel = href.startsWith("tel:");

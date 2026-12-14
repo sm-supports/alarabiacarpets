@@ -8,7 +8,7 @@
  *   ... --no-404                                   leave out the 404 page
  *   ... --no-js                                    JavaScript off (acceptance 12)
  *   ... --out=file.json                            write the full result
- *   ... --strict                                   exit 1 if a tap target or an input fails
+ *   ... --strict                                   exit 1 if a tap target, an input or clipped content fails
  *   ... --screenshots=dir [--full-page] [--format=jpeg --quality=60]
  *   ... --form[=ok,send_failed,offline]            run the contact form through each outcome
  *   ... --form=flows                               only the multi-step flows (flow:<name>)
@@ -24,6 +24,10 @@
  *     there is one, that's the WhatsApp pill.
  *   - page height, horizontal overflow, the top of the first WhatsApp or call link in
  *     <main>, and the top of the first form field
+ *   - clipped content: any box in <main> whose content is wider than it and cut off
+ *     (overflow hidden, auto or clip), like a chip row ending mid-word. Swipe strips
+ *     (scroll-snap), the client-logo strip and text cut with an ellipsis or a line clamp
+ *     are meant to be, and don't count (docs/premium/prd.md, PR-02)
  *   - which other hosts the page tried to reach. Tawk shows up here, so "no Tawk on
  *     phones" can be checked even though the widget itself is blocked.
  *
@@ -182,6 +186,35 @@ function collect(minTap, minFont) {
   const firstCta = [...main.querySelectorAll('a[href*="wa.me"], a[href^="tel:"]')].find(shown);
   const firstField = [...main.querySelectorAll("input:not([type='hidden']), textarea, select")].find(shown);
 
+  const clipped = [...main.querySelectorAll("*")]
+    .filter((element) => {
+      const style = getComputedStyle(element);
+      if (style.overflowX === "visible") return false;
+      if (element.scrollWidth <= element.clientWidth + 1) return false;
+      if (style.scrollSnapType !== "none" || style.textOverflow === "ellipsis" || style.webkitLineClamp !== "none") return false;
+      if (element.closest(".hl")) return false;
+      // Content, not decoration: something in the flow that runs past the box. A glow or
+      // blob positioned absolutely is meant to be cut, and what sits in a scroller of its
+      // own belongs to that scroller.
+      const box = element.getBoundingClientRect();
+      const cut = [...element.querySelectorAll("*")].some((child) => {
+        for (let node = child; node !== element; node = node.parentElement) {
+          const own = getComputedStyle(node);
+          if (own.position === "absolute" || own.position === "fixed") return false;
+          if (node !== child && own.overflowX !== "visible") return false;
+        }
+        const rect = child.getBoundingClientRect();
+        if (rect.width <= 1 || rect.height <= 1) return false;
+        return rect.left < box.left - 1 || rect.right > box.right + 1;
+      });
+      return cut && shown(element);
+    })
+    .map((element) => ({
+      box: String(element.className).slice(0, 60),
+      over: element.scrollWidth - element.clientWidth,
+      text: element.textContent.replace(/\s+/g, " ").trim().slice(0, 40),
+    }));
+
   return {
     height: document.documentElement.scrollHeight,
     overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
@@ -193,6 +226,7 @@ function collect(minTap, minFont) {
     smallInputs,
     firstCtaTop: pageTop(firstCta),
     firstFieldTop: pageTop(firstField),
+    clipped,
   };
 }
 
@@ -292,15 +326,18 @@ function printPages(results) {
       controls: r.controls,
       "under 44": r.shortTotal,
       "inputs<16": r.smallInputs.length,
+      clipped: r.clipped.length,
       "first CTA": r.firstCtaTop,
       "first field": r.firstFieldTop,
       bar: r.bar.label !== undefined ? `${r.bar.left},${r.bar.width}x${r.bar.height},gap ${r.bar.gapBelow}${r.bar.stable ? "" : " MOVES"}` : "none",
       errors: r.pageErrors.length,
     }))
   );
-  const totals = { short: 0, controls: 0, small: 0, moved: 0, errors: 0 };
+  const totals = { short: 0, controls: 0, small: 0, clipped: 0, moved: 0, errors: 0 };
   for (const r of results) {
     totals.short += r.shortTotal;
+    totals.clipped += r.clipped.length;
+    for (const c of r.clipped) console.log(`clipped: ${r.url} at ${r.width}px: "${c.text}" (${c.box}) ${c.over}px over`);
     totals.controls += r.controls;
     totals.small += r.smallInputs.length;
     if (!r.bar.stable) totals.moved += 1;
@@ -308,7 +345,7 @@ function printPages(results) {
   }
   console.log(
     `audit-mobile: ${results.length} page loads at ${widths.join(", ")}px: ${totals.short} of ${totals.controls} controls under ${MIN_TAP}px, ` +
-      `${totals.small} inputs under ${MIN_INPUT_FONT}px, bar moved on ${totals.moved}, ${totals.errors} page error(s)`
+      `${totals.small} inputs under ${MIN_INPUT_FONT}px, ${totals.clipped} clipped box(es), bar moved on ${totals.moved}, ${totals.errors} page error(s)`
   );
   return totals;
 }
@@ -1120,7 +1157,7 @@ try {
   const results = formArg ? await runForm(browser, server.origin) : await auditPages(browser, server.origin);
   if (!formArg) {
     const totals = printPages(results);
-    if (strict && (totals.short || totals.small)) exitCode = 1;
+    if (strict && (totals.short || totals.small || totals.clipped)) exitCode = 1;
   } else if (results.some((r) => r.problems.length)) {
     exitCode = 1;
   }

@@ -17,33 +17,38 @@
     --color-gold: 197 165 114;
     --color-teal: 77 124 111;
     
-    /* Neutral Colors */
-    --color-snow: 250 250 250;
+    /* Neutral Colors: warm, to sit with cream, gold and wood (docs/premium/prd.md, PR-04).
+       Ivory #FAF8F4, Sand #F1ECE3, Hairline #E3DCCF, Field line #8F8679, Warm Stone
+       #6E665C, Ink #2A2723. Tailwind's neutral and gray scales are the same warm family
+       (tailwind.config.ts). Contrast is in the PRD's section 7.2. */
+    --color-snow: 250 248 244;
     --color-white: 255 255 255;
-    --color-near-black: 29 29 31;
-    --color-stone: 134 134 139;
-    --color-light-gray: 245 245 247;
-    --color-border: 210 210 215;
+    --color-near-black: 42 39 35;
+    --color-stone: 110 102 92;
+    --color-light-gray: 241 236 227;
+    --color-border: 227 220 207;
     
     /* Semantic Tokens */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 11%;
+    --background: 40 37% 97%;
+    --foreground: 34 9% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 11%;
+    --card-foreground: 34 9% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 11%;
+    --popover-foreground: 34 9% 15%;
     --primary: 157 62% 10%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 0 0% 11%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 42%;
+    --secondary: 39 33% 92%;
+    --secondary-foreground: 34 9% 15%;
+    --muted: 39 33% 92%;
+    --muted-foreground: 33 9% 40%;
     --accent: 39 37% 61%;
-    --accent-foreground: 0 0% 100%;
+    /* Deep Forest, never white: white on gold is 2.3:1 (PR-07). */
+    --accent-foreground: 157 62% 10%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 83%;
-    --input: 240 6% 83%;
+    /* Hairline for dividers; a field's edge needs 3:1, so inputs get the Field line. */
+    --border: 39 26% 85%;
+    --input: 35 9% 52%;
     --ring: 157 62% 10%;
     --radius: 0.75rem;
     
@@ -127,6 +132,11 @@
    Base Styles
    =================================== */
 @layer base {
+  /* A catalogue photo paints its own average colour (--t, from src/lib/card-image.ts)
+     in its box until it arrives, instead of a grey or empty box (PR-03). Without --t
+     the background stays transparent, so logos and icons are untouched. */
+  img, video { background-color: var(--t, transparent); }
+
   * {
     @apply border-border;
   }
@@ -730,7 +740,9 @@
   .ct-method { @apply flex items-center gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-white/5 border border-white/10 transition-all duration-300 hover:bg-white/10 hover:border-white/20 active:scale-[0.98]; }
   .ct-chip { @apply px-3 sm:px-4 py-2 text-xs sm:text-sm text-white/80 bg-white/5 rounded-full border border-white/10 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.98] max-md:inline-flex max-md:min-h-11 max-md:items-center; }
   .ft-social { @apply w-11 h-11 md:w-10 md:h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 transition-all duration-300 hover:bg-forest-900 hover:text-white active:scale-[0.95]; }
-  .sc-pill { @apply inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white border border-gray-200 rounded-full text-xs sm:text-sm text-gray-700 whitespace-nowrap flex-shrink-0; }
+  /* Home showcase features: a row that wraps, never a hidden scroll that cuts a chip off. */
+  .sc-pills { @apply mb-6 flex flex-wrap gap-2 sm:mb-8 sm:gap-3; }
+  .sc-pill { @apply inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white border border-gray-200 rounded-full text-xs sm:text-sm text-gray-700; }
   /* Below sm the icon sits beside the title and text (why-icon spans both rows); from sm it is above them, as before. */
   .why-card { @apply grid grid-cols-[auto_1fr] gap-x-4 p-4 sm:block sm:p-6 lg:p-8 bg-white rounded-2xl sm:rounded-3xl border border-gray-100 transition-all duration-700 ease-out-expo hover:shadow-float hover:-translate-y-1 active:scale-[0.98]; }
   .ct-icon { @apply w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-white/10 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 flex-shrink-0; }
@@ -806,7 +818,7 @@
   @media (min-width: 768px) {
     .ct-reveal { scroll-margin-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   }
-  .cat-price { @apply absolute bottom-2 start-2 max-w-[calc(100%-1rem)] rounded-lg bg-primary px-2 py-1 font-poppins text-[11px] font-medium leading-tight text-white sm:text-xs; }
+  .cat-price { @apply mt-1 font-poppins text-xs font-semibold leading-snug text-forest-900 sm:text-sm; text-wrap: balance; }
   /* Guide answer box and tables. Logical properties only, so both mirror in Arabic. */
   .guide-answer { @apply mb-8 rounded-xl border-s-4 border-gold-500 bg-neutral-50 px-5 py-4; }
   .guide-answer-label { @apply font-poppins text-xs font-semibold uppercase tracking-wider text-gold-600 mb-1; }
@@ -884,6 +896,16 @@
      at their own widths, as before. */
   .cta-pair { @apply flex flex-wrap gap-3 sm:flex-nowrap sm:gap-4; }
   .cta-pair > * { @apply max-sm:flex-auto; }
+  /* The quiet second action beside a .cta (Home's showcases): words with a gold underline,
+     not a second button (PR-06, Hick's law). Still 48px tall, so it is a full tap target. */
+  .cta-link {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-2 text-center text-sm font-semibold
+      text-forest-900 underline decoration-gold-500 decoration-2 underline-offset-[6px] transition-colors
+      duration-200 hover:decoration-forest-900 active:scale-[0.98];
+    text-wrap: balance;
+  }
+  .cta-link svg { @apply h-4 w-4 flex-shrink-0; }
+  .cta-link:focus-visible { @apply rounded-md outline outline-2 outline-offset-2 outline-forest-900; }
   /* Full width on phones, up to 320px, and its own width from md. */
   .cta-wide { @apply w-full max-w-xs md:w-auto md:max-w-none; }
   /* ContactSection's primary: 60px with a 24px icon from md, as .ct-primary was. */
@@ -960,12 +982,11 @@
   @container (max-height: 3.6875rem) {
     .imgx-n { -webkit-line-clamp: 1; }
   }
-  /* The two overlays that would cover the words. A category card's price chip holds the
-     bottom, two lines on a narrow phone, so the words centre in the space above it, with
-     side padding that keeps the note on one line in a 136px tile. A video card's play
-     badge sat on the poster, which is gone: the card still plays on a tap, and its count
-     badge still shows the video icon. */
-  .cat-media .imgx { padding: 0.5rem 0.5rem 3.25rem; }
+  /* The overlay that would cover the words. A category card's tile keeps side padding that
+     holds the note on one line in a 136px tile (its price is under the name now, PR-05). A
+     video card's play badge sat on the poster, which is gone: the card still plays on a
+     tap, and its count badge still shows the video icon. */
+  .cat-media .imgx { padding: 0.5rem; }
   .pc-play:has(> img[data-imgx]) .pc-play-badge { display: none; }
   /* A video's band runs under the count badge ("1/2", top end, z-10) where one shows: in
      the product page's gallery below md, on the cards from sm. The words keep clear of it
@@ -1044,7 +1065,7 @@
 @layer components {
   /* A grid, not flex: 1fr 2fr splits the whole width, where flex would leave each
      button's padding out of the split. */
-  .ab { @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_2fr] gap-2 bg-white px-4 pt-2; padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 #E5E5E5, 0 -4px 12px rgba(0, 0, 0, 0.06); }
+  .ab { @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_2fr] gap-2 bg-white px-4 pt-2; padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 #E3DCCF, 0 -4px 12px rgba(0, 0, 0, 0.06); }
   .ab-call, .ab-wa { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-200 active:scale-[0.98]; }
   .ab-call { @apply border border-forest-900/30 bg-white text-forest-900 hover:bg-neutral-50; }
   .ab-wa { @apply bg-forest-900 text-white hover:bg-forest-700; }
@@ -1165,8 +1186,8 @@
      accessibility tree; its poster (and an ImageFallback tile) still shows. */
   .pc-card .pc-play { visibility: hidden; }
   .pc-card .pc-play > * { visibility: visible; }
-  main p:is(.pc-price, .pc-text, .rel-text):not(.x) { line-height: 1.5; }
-  [dir="rtl"] main p:is(.pc-price, .pc-text, .rel-text):not(.x) { line-height: 1.6; }
+  main p:is(.pc-price, .pc-text, .rel-text, .cat-price):not(.x) { line-height: 1.5; }
+  [dir="rtl"] main p:is(.pc-price, .pc-text, .rel-text, .cat-price):not(.x) { line-height: 1.6; }
 }
 
 /* The product page (ProductDetailView, ProductMedia, ProductGallery). From sm these are the
@@ -1335,8 +1356,8 @@
   .hero-video.is-on { opacity: 1; }
   .hero-veil {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, rgb(250 250 250 / 0.93) 0%, rgb(250 250 250 / 0.86) 40%,
-      rgb(250 250 250 / 0.4) 58%, rgb(250 250 250 / 0) 70%);
+    background: linear-gradient(to bottom, rgb(250 248 244 / 0.93) 0%, rgb(250 248 244 / 0.86) 40%,
+      rgb(250 248 244 / 0.4) 58%, rgb(250 248 244 / 0) 70%);
   }
   /* Phones: bottom-end, just above the logo band (about 6rem tall), over the open part of the
      video. From md: top-end. */
@@ -1399,7 +1420,7 @@
   .hl-item img { height: var(--hl-d); max-width: 144px; }
   .hero-veil {
     background: radial-gradient(ellipse 75% 70% at 50% 48%,
-      rgb(250 250 250 / 0.88) 0%, rgb(250 250 250 / 0.8) 55%, rgb(250 250 250 / 0.5) 100%);
+      rgb(250 248 244 / 0.88) 0%, rgb(250 248 244 / 0.8) 55%, rgb(250 248 244 / 0.5) 100%);
   }
 }
 /* Phones: the hero is the space between the header (3.5rem) and the action bar (4rem plus the

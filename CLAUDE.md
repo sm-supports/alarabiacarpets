@@ -39,7 +39,7 @@ Premium home furnishing e-commerce site serving Qatar. Doha-based, showcases car
 | `src/app/layout.tsx` | Root metadata, fonts, third-party scripts (replaces the old index.html) |
 | `src/lib/seo.ts` | SEO constants + JSON-LD builders |
 | `src/lib/site.ts` | Phone, WhatsApp and email constants with no imports, for client components |
-| `src/lib/card-image.ts` | Sized copies of catalog photos (`cardImage`, `fullImage`). Server only |
+| `src/lib/card-image.ts` | Sized copies of catalog photos (`cardImage`, `fullImage`) and each photo's tone (`toneStyle`, `imageTone`). Server only |
 | `src/lib/analytics.ts` | GA4 + Google Ads events — all tracking goes through here |
 | `src/lib/status.ts` | The overlay status (the plan's S1-S4 tap feedback): `showStatus` puts one `StatePanel` on screen through `StatusRegion` in `providers.tsx`. Its caller is `src/lib/feedback.ts`, installed by `TapFeedback`. The contact form's states are inline in `ContactSection`, not here. No lazy chunks: a failure has to report itself offline |
 | `src/lib/feedback.ts` | When a phone says S1-S4 after a WhatsApp or Call tap (timings, once-per-session S1, priority). `TapFeedback.tsx` supplies the words and installs it |
@@ -60,7 +60,7 @@ Premium home furnishing e-commerce site serving Qatar. Doha-based, showcases car
 | `src/app/global-error.tsx`, `src/app/global-not-found.tsx` | A root layout that throws, and the bilingual 404 (`out/404.html`, real 404 status). Both are complete documents with inline styles (see Conventions) |
 | `src/lib/framed.ts`, `src/components/FrameGuard.tsx`, `functions/api/_middleware.ts` | `isFramed()`, which switches analytics, ads and chat off inside a frame; `FrameGuard`, which sends contact actions out of the frame to the real site; the middleware that closes `/api/*` to every frame (see Framing) |
 | `public/sw.js`, `scripts/sw-kill.js` | The offline page's service worker (S14), switched by `SERVICE_WORKER`, and its kill switch template (see Service worker) |
-| `scripts/audit-mobile.mjs`, `scripts/snapshot-seo.mjs`, `scripts/lib/` | Dev-only headless-Chrome tools: tap targets, bar, page heights and every form outcome with a fake Turnstile and a mocked `/api/contact`; the SEO snapshot and its `--diff` |
+| `scripts/audit-mobile.mjs`, `scripts/snapshot-seo.mjs`, `scripts/lib/` | Dev-only headless-Chrome tools: tap targets, clipped content, bar, page heights and every form outcome with a fake Turnstile and a mocked `/api/contact`; the SEO snapshot and its `--diff` |
 | `docs/mobile-audit/`, `docs/mobile-states/` | The mobile redesign's baseline, owner decisions, core flows, backlog, acceptance and state screenshots |
 
 ## Commands
@@ -83,7 +83,7 @@ node scripts/audit-frame.mjs             # who may frame the site, and that a fr
 
 `check-consistency` (`scripts/check-consistency.mjs`) fails on a retired CTA label (in
 `out/`, or in `src/` written out or as `nav.getQuote` outside the `.nav-cta` element), a
-desktop header button (`.nav-cta`) that doesn't say `nav.getQuote`, a wrong icon on a CTA,
+link carrying the Play icon (Play is for media controls), a desktop header button (`.nav-cta`) that doesn't say `nav.getQuote`, a wrong icon on a CTA,
 a breadcrumb that differs from its BreadcrumbList, a phone number, hours or saved-message
 line in `global-error.tsx`, `global-not-found.tsx`, `out/404.html` or `public/sw.js` that
 differs from `src/lib/site.ts` and the dictionaries (`global-error.tsx` must have the saved
@@ -197,7 +197,8 @@ both), not `lucide-react`.
   (the `/contact` panels only). Only a `.fold-lead` paragraph may sit between `.fold-h` and
   `.fold-body`
 - Every control outside running text is at least 44px both ways on phones, and inputs are
-  16px; `node scripts/audit-mobile.mjs --strict` checks it
+  16px; nothing in `<main>` is cut off at its box's edge (a chip row that scrolls out of
+  sight), except swipe strips. `node scripts/audit-mobile.mjs --strict` checks all three
 - New routes are new directories under `src/app/` — there is no central route table
 - Dynamic routes need `generateStaticParams()`; `params` is a Promise and must be awaited
 - Never use `useSearchParams` without a Suspense boundary — it hard-fails under static export
@@ -210,7 +211,10 @@ both), not `lucide-react`.
   `src/lib/card-image.ts` resolves them, server side only: `cardImage` / `cardImagePath` for
   4:3 grid slots, `fullImage` / `fullImagePath` (uncropped) for hero images and any slot that
   is not 4:3. The `*Path` forms return one URL; use them on pages near the 10% text-to-HTML
-  floor, where a `srcSet` on every card would not fit. og:image and JSON-LD keep the originals
+  floor, where a `srcSet` on every card would not fit. og:image and JSON-LD keep the originals.
+  The manifest also holds each photo's average colour (`t`), which its `<img>` paints while
+  it loads (`--t` and the `img` rule in `src/index.css`): `cardImage` / `fullImage` include
+  it; with a `*Path` form add `style={toneStyle(src)}`, and a client card takes `tone`
 - `/img/*`, `/icons/*` and `/video/*` are cached forever because their names are hashed. `/Products`, `/Services`, `/logos`
   and `/lovable-uploads` hold plain names and are cached for a day: give a replaced file a new
   name anyway, and never mark those folders `immutable` again

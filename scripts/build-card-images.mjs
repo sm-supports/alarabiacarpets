@@ -11,6 +11,10 @@
  * A variant is never wider than its source, and widths that would come out nearly the
  * same are dropped, so the manifest records the real width of each file.
  *
+ * Each entry also records `t`, the photo's average colour, which pages paint in the image's
+ * box while it loads (card-image.ts, `--t`), so a photo arrives into its own tone rather
+ * than a grey or empty box (docs/premium/prd.md, PR-03).
+ *
  * File names carry a hash of the source bytes and the settings below, so a changed
  * photo gets a new URL and /img/* can be cached forever (public/_headers). Nothing is
  * regenerated unless a source or a setting changed.
@@ -65,6 +69,19 @@ function widthsFor(targets, max) {
   }
   return widths;
 }
+
+/** "#rrggbb" for an image's average colour: what the eye sees when the photo is a blur. */
+async function averageTone(bytes) {
+  const { channels } = await sharp(bytes).rotate().stats();
+  return `#${channels
+    .slice(0, 3)
+    .map((c) => Math.round(c.mean).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+/** The previous manifest, so an unchanged photo's tone isn't measured again. */
+const previous = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")) : {};
+const hashOf = (entry) => /\/img\/([0-9a-f]{10})-/.exec(entry?.c?.[0]?.[1] ?? "")?.[1];
 
 fs.mkdirSync(OUT, { recursive: true });
 const manifest = {};
@@ -132,6 +149,8 @@ for (const src of [...sources.keys()].sort()) {
     fs.renameSync(partial, output);
     made += 1;
   }
+  const before = previous[src];
+  entry.t = before?.t && hashOf(before) === hash ? before.t : await averageTone(bytes);
   manifest[src] = entry;
 }
 

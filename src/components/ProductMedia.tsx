@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import ProductGallery, { type GallerySlide } from "@/components/ProductGallery";
 
 /**
@@ -18,6 +19,7 @@ export default function ProductMedia({
   src,
   srcSet,
   sizes,
+  style,
   videoSrc,
   slides,
   poster,
@@ -28,6 +30,8 @@ export default function ProductMedia({
   src: string;
   srcSet?: string;
   sizes?: string;
+  /** The photo's tone while it loads (card-image.ts, toneStyle). */
+  style?: CSSProperties;
   videoSrc?: string;
   /** The slides after the hero, phones only. */
   slides?: GallerySlide[];
@@ -44,6 +48,7 @@ export default function ProductMedia({
       playsInline
       preload="none"
       poster={src}
+      style={style}
       aria-label={alt}
     />
   ) : (
@@ -51,6 +56,7 @@ export default function ProductMedia({
       src={src}
       srcSet={srcSet}
       sizes={sizes}
+      style={style}
       alt={alt}
       className="w-full h-full object-cover"
       // Hero image: eager + high priority, it is the LCP element.

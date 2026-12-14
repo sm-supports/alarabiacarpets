@@ -1,5 +1,20 @@
 import type { Config } from "tailwindcss";
 
+// The site's greys: one warm scale for both `neutral` and `gray` (see colors below).
+const warmNeutral = {
+	50: '#FAF8F4',
+	100: '#F1ECE3',
+	200: '#E3DCCF',
+	300: '#D3CABB',
+	400: '#A39A8C',
+	500: '#6E665C',
+	600: '#574F46',
+	700: '#433C34',
+	800: '#2A2723',
+	900: '#1C1A17',
+	950: '#0E0D0B',
+};
+
 export default {
 	darkMode: ["class"],
 	content: [
@@ -33,6 +48,13 @@ export default {
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
+				// Warm neutrals (docs/premium/prd.md, PR-04). Tailwind's own neutral and gray are
+				// cool, blue-tinted greys; these keep each step's lightness but lean towards the
+				// brand's cream and wood, so the ~180 neutral-* and gray-* classes change colour
+				// without touching components. 50 Ivory, 100 Sand, 200 Hairline, 500 Warm Stone,
+				// 800 Ink. Both keys are one family on purpose.
+				neutral: warmNeutral,
+				gray: warmNeutral,
 				// Brand colors
 				forest: {
 					DEFAULT: '#0A2A1F',
@@ -79,8 +101,8 @@ export default {
 					foreground: '#FFFFFF',
 				},
 				secondary: {
-					DEFAULT: '#F5F5F7',
-					foreground: '#1D1D1F',
+					DEFAULT: '#F1ECE3',
+					foreground: '#2A2723',
 				},
 				accent: {
 					DEFAULT: '#C5A572',
@@ -153,7 +175,7 @@ export default {
 				'gradient-hero': 'linear-gradient(135deg, #0A2A1F 0%, #1a4a3a 50%, #0A2A1F 100%)',
 				'gradient-gold': 'linear-gradient(135deg, #C5A572 0%, #E8D5B5 50%, #C5A572 100%)',
 				'gradient-text': 'linear-gradient(135deg, #C5A572 0%, #E8D5B5 100%)',
-				'gradient-subtle': 'linear-gradient(180deg, #FAFAFA 0%, #F5F5F7 100%)',
+				'gradient-subtle': 'linear-gradient(180deg, #FAF8F4 0%, #F1ECE3 100%)',
 				'gradient-dark': 'linear-gradient(180deg, #0A2A1F 0%, #1a4a3a 100%)',
 			},
 			transitionTimingFunction: {

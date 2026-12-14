@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { categoryLabelFor, categorySlugFor, getProducts } from "@/data/localized";
 import { getDict, localePath, type Locale } from "@/i18n";
-import { cardImagePath } from "@/lib/card-image";
+import { cardImagePath, toneStyle } from "@/lib/card-image";
 import { productImageAlt } from "@/lib/seo";
 
 /**
@@ -91,6 +91,7 @@ export default function RelatedProducts({
                 ) : (
                   <img
                     src={cardImagePath(p.imageSrc)}
+                    style={toneStyle(p.imageSrc)}
                     alt={productImageAlt(p, locale)}
                     loading="lazy"
                     decoding="async"
